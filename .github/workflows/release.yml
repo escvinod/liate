@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/release.yml'
       - 'sdk/liate-ts/package.json'
       - 'sdk/liate-ts/src/core/version.ts'
       - 'sdk/liate-py/**'
@@ -85,6 +86,9 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+
+      - name: Set up Rust (wasm32-unknown-unknown)
+        run: rustup target add wasm32-unknown-unknown
 
       - name: Install Dependencies
         working-directory: sdk/liate-ts

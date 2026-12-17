@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const rootDir = resolve(import.meta.dirname, "..");
@@ -40,33 +40,28 @@ if (process.platform === "win32" && existsSync("C:\\msys64\\ucrt64\\bin\\g++.exe
 run("cmake", cmakeArgs);
 run("cmake", ["--build", "build", "--parallel"]);
 
+// Recreate clean staging folders so stale sidecar DLLs never remain once statically linked
+rmSync(distCppDir, { recursive: true, force: true });
+rmSync(distCliDir, { recursive: true, force: true });
 mkdirSync(distCppDir, { recursive: true });
 mkdirSync(distCliDir, { recursive: true });
 
 const artifacts =
   process.platform === "win32"
-    ? [
-        "liate.dll",
-        "liate_cpp.exe",
-        "liate_rust_core.dll",
-        "libsqlite3-0.dll",
-        "libwinpthread-1.dll"
-      ]
+    ? ["liate.dll", "liate_cpp.exe"]
     : process.platform === "darwin"
-      ? ["libliate.dylib", "liate_cpp", "libliate_rust_core.dylib"]
-      : ["libliate.so", "liate_cpp", "libliate_rust_core.so"];
+      ? ["libliate.dylib", "liate_cpp"]
+      : ["libliate.so", "liate_cpp"];
 
 for (const name of artifacts) {
-  const buildCandidate = join(buildDir, name);
-  const rustCandidate = join(rootDir, "target", "release", name);
-  const src = existsSync(buildCandidate) ? buildCandidate : rustCandidate;
+  const src = join(buildDir, name);
   if (existsSync(src)) {
     copyFileSync(src, join(distCppDir, name));
-    if (name !== "liate.dll" && name !== "libliate.dylib" && name !== "libliate.so") {
-      const targetName = name === "liate_cpp.exe" ? "liate.exe" : name === "liate_cpp" ? "liate" : name;
+    if (name === "liate_cpp.exe" || name === "liate_cpp") {
+      const targetName = name === "liate_cpp.exe" ? "liate.exe" : "liate";
       copyFileSync(src, join(distCliDir, targetName));
     }
   }
 }
 
-console.log(`Staged C++23 runtime into ${distCppDir} and native CLI into ${distCliDir}`);
+console.log(`Staged standalone optimized C++23 runtime into ${distCppDir} and single binary CLI into ${distCliDir}`);

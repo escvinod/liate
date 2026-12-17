@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../s
 from liate._cpp_bridge import (  # noqa: E402
     cpp_aum_compare_semver,
     cpp_aum_normalize,
+    cpp_aum_parse,
     cpp_aum_validate_dag,
     cpp_build_a2a_card,
     cpp_eval_sandbox_url,
@@ -30,6 +31,15 @@ class TestCppBridge(unittest.TestCase):
         })
         self.assertEqual(norm["L"], "sarvam/sarvam-105b")
         self.assertEqual(norm["A"]["name"], "PyCppBridgeAgent")
+
+        cpp_mod = cpp_aum_parse(
+            '#include "liate/agent.hpp"\n'
+            'class PyCppParsed : public liate::Agent { public: PyCppParsed() { '
+            'llm = "sarvam/sarvam-105b"; agent = { .name = "PyCppParsed", .max_steps = 3 }; '
+            'tools = {"builtin:math"}; } };'
+        )
+        self.assertEqual(cpp_mod["A"]["name"], "PyCppParsed")
+        self.assertEqual(cpp_mod["A"]["maxSteps"], 3)
 
         topo = cpp_aum_validate_dag({
             "nodes": {"a": {}, "b": {"dependsOn": ["a"]}},

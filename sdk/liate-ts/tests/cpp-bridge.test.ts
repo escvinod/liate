@@ -17,6 +17,22 @@ describe("Native C++23 Engine Bridge (liate.dll via bun:ffi)", () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.data.A.name).toBe("BunCppBridgeAgent");
 
+    const parsedCpp = bridge.aumParse(`
+      #include "liate/agent.hpp"
+      class DirectCppAgent : public liate::Agent {
+       public:
+        DirectCppAgent() {
+          llm = "sarvam/sarvam-105b";
+          agent = { .name = "DirectCppAgent", .max_steps = 4 };
+          tools = {"builtin:math"};
+        }
+      };
+    `);
+    expect(parsedCpp.ok).toBe(true);
+    expect(parsedCpp.data.L).toBe("sarvam/sarvam-105b");
+    expect(parsedCpp.data.A.name).toBe("DirectCppAgent");
+    expect(parsedCpp.data.A.maxSteps).toBe(4);
+
     const dag = bridge.aumValidateDag({
       nodes: { fetch: {}, merge: { dependsOn: ["fetch"] } },
       edges: []

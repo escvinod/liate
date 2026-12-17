@@ -1,3 +1,4 @@
+pub mod cpp_parser;
 pub mod dag;
 pub mod ts_parser;
 pub mod version;
@@ -5,6 +6,7 @@ pub mod version;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
 
+pub use cpp_parser::{CppAstParseError, parse_cpp_class_static};
 pub use dag::{ValidatedDagTopology, validate_dag, validate_graph};
 pub use ts_parser::{TsAstParseError, parse_ts_class_static};
 pub use version::{
@@ -238,6 +240,19 @@ pub fn parse_module_str(input: &str) -> Result<Value, String> {
         let val: Value = serde_json::from_str(input)
             .map_err(|e| format!("Failed to parse AUM module JSON: {e}"))?;
         return parse_module_value(val);
+    }
+
+    if trimmed.contains("public liate::Agent")
+        || trimmed.contains("public Agent")
+        || (trimmed.contains("#include \"liate/") && trimmed.contains("class "))
+    {
+        let raw_obj = parse_cpp_class_static(input).map_err(|e| match e {
+            CppAstParseError::Syntax(s) => format!("Failed to parse agent C++ definition: {s}"),
+            CppAstParseError::NoAgentClassFound => {
+                "Failed to parse agent C++ definition: no class inheriting liate::Agent found".to_string()
+            }
+        })?;
+        return parse_module_value(raw_obj);
     }
 
     if trimmed.contains("class ") || trimmed.contains("extends liate") || trimmed.contains("export ") {

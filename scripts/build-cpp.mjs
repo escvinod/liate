@@ -62,8 +62,8 @@ for (const name of artifacts) {
   const src = existsSync(buildCandidate) ? buildCandidate : rustCandidate;
   if (existsSync(src)) {
     copyFileSync(src, join(distCppDir, name));
-    if (name === "liate_cpp.exe" || name === "liate_cpp") {
-      const targetName = name === "liate_cpp.exe" ? "liate.exe" : "liate";
+    if (name !== "liate.dll" && name !== "libliate.dylib" && name !== "libliate.so") {
+      const targetName = name === "liate_cpp.exe" ? "liate.exe" : name === "liate_cpp" ? "liate" : name;
       copyFileSync(src, join(distCliDir, targetName));
     }
   }

@@ -384,7 +384,7 @@ export class liate {
     }
 
     const raw = await fs.readFile(resolvedPath, "utf-8");
-    const json = JSON.parse(raw);
+    const json = ext === ".cpp" ? AUM.parse(raw) : JSON.parse(raw);
     return liate.from(json, path.dirname(resolvedPath));
   }
 

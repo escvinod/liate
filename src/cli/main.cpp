@@ -49,7 +49,7 @@ std::expected<fs::path, std::string> resolve_agent_file(std::string_view target)
   fs::path p(target);
   if (fs::is_regular_file(p, ec)) return fs::absolute(p, ec);
   if (fs::is_directory(p, ec)) {
-    for (const char* f : {"liate.json", "agent.json", "agent.ts"}) {
+    for (const char* f : {"liate.json", "agent.json", "agent.cpp", "agent.ts"}) {
       fs::path cand = p / f;
       if (fs::exists(cand, ec)) return fs::absolute(cand, ec);
     }
@@ -59,7 +59,7 @@ std::expected<fs::path, std::string> resolve_agent_file(std::string_view target)
   for (const fs::path& root : {fs::current_path(ec), fs::current_path(ec).parent_path()}) {
     fs::path hub_dir = root / "hub" / "agents" / target;
     if (fs::is_directory(hub_dir, ec)) {
-      for (const char* f : {"liate.json", "agent.json", "agent.ts"}) {
+      for (const char* f : {"liate.json", "agent.json", "agent.cpp", "agent.ts"}) {
         fs::path cand = hub_dir / f;
         if (fs::exists(cand, ec)) return fs::absolute(cand, ec);
       }

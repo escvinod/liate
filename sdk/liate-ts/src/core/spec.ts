@@ -332,6 +332,6 @@ export interface AgentSpec {
 }
 
 export const AGENT_SPEC_FILES = ["liate.json", "agent.json"] as const;
-export const AGENT_ENTRY_FILES = ["liate.json", "agent.ts", "agent.json", "agent.js"] as const;
+export const AGENT_ENTRY_FILES = ["liate.json", "agent.ts", "agent.json", "agent.cpp", "agent.js"] as const;
 
 export type AgentModule = AgentSpec;

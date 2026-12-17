@@ -9,7 +9,7 @@ import { AGENT_ENTRY_FILES, AGENT_SPEC_FILES, ensureLiatePackageResolution, inst
 export interface ResolvedAgentTarget {
   agent: liate;
   sourcePath?: string;
-  sourceType: "typescript" | "javascript" | "json" | "hub" | "ephemeral";
+  sourceType: "cpp" | "typescript" | "javascript" | "json" | "hub" | "ephemeral";
 }
 
 export interface HubAgentSummary {
@@ -28,8 +28,9 @@ function findFirstExisting(dir: string, candidates: readonly string[]): string |
   return undefined;
 }
 
-function sourceTypeForFile(filePath: string): "typescript" | "javascript" | "json" {
+function sourceTypeForFile(filePath: string): "cpp" | "typescript" | "javascript" | "json" {
   const ext = extname(filePath).toLowerCase();
+  if (ext === ".cpp") return "cpp";
   if (ext === ".ts") return "typescript";
   if (ext === ".js" || ext === ".mjs") return "javascript";
   return "json";
@@ -133,9 +134,9 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
     if (existsSync(candidatePath)) {
       const ext = extname(candidatePath).toLowerCase();
 
-      if (ext === ".json") {
+      if (ext === ".json" || ext === ".cpp") {
         const agent = await liate.load(candidatePath);
-        return { agent, sourcePath: candidatePath, sourceType: "json" };
+        return { agent, sourcePath: candidatePath, sourceType: ext === ".cpp" ? "cpp" : "json" };
       }
 
       if (ext === ".ts" || ext === ".js" || ext === ".mjs") {
@@ -151,7 +152,7 @@ export async function resolveAgent(customTarget?: string): Promise<ResolvedAgent
   const discovered = findFirstExisting(cwd, AGENT_ENTRY_FILES);
   if (discovered) {
     const sourceType = sourceTypeForFile(discovered);
-    if (sourceType === "json") {
+    if (sourceType === "json" || sourceType === "cpp") {
       const agent = await liate.load(discovered);
       return { agent, sourcePath: discovered, sourceType };
     }

@@ -1,0 +1,9 @@
+# GitHub Linguist language bar configuration
+# Primary runtime is C++23 (src/, include/, tests/, examples/) + Rust Core (rust/).
+# Language SDK bindings, example hub agents, docs, and helper scripts are secondary.
+
+sdk/** linguist-vendored
+hub/** linguist-documentation
+docs/** linguist-documentation
+benchmark/*.ts linguist-vendored
+scripts/** linguist-vendored

@@ -83,20 +83,59 @@ int print_layer_summary(liate::Agent& ag, const std::string& label) {
 
 int main(int argc, char** argv) {
   std::filesystem::path root = std::filesystem::current_path();
-  std::string hub_path = (root / "hub/agents/neon-deepseek-agent/agent.json").string();
-  if (argc > 1 && std::string(argv[1]) == "--hub" && argc > 2) {
-    hub_path = argv[2];
+  std::string hub_path;
+  std::string custom_prompt;
+
+  for (int i = 1; i < argc; ++i) {
+    std::string arg = argv[i];
+    if (arg == "--hub" && i + 1 < argc) {
+      hub_path = argv[++i];
+    } else if ((arg == "--prompt" || arg == "-p") && i + 1 < argc) {
+      custom_prompt = argv[++i];
+    } else if (!arg.empty() && arg[0] != '-') {
+      if (!custom_prompt.empty()) custom_prompt += ' ';
+      custom_prompt += arg;
+    }
   }
 
+  // If the user explicitly passed `--hub <path> [prompt]`, run that Hub agent directly with their exact prompt
+  if (!hub_path.empty()) {
+    auto hub_agent = liate::Agent::from_file(hub_path);
+    if (!hub_agent) {
+      std::cerr << "[Hub Load Failed] " << hub_agent.error().message << "\n";
+      return 1;
+    }
+    if (print_layer_summary(*hub_agent, "Hub Agent Loaded in C++23: " + hub_path) != 0) {
+      return 1;
+    }
+    std::string prompt = custom_prompt.empty()
+        ? "Say hello in 1 short sentence confirming your model and agent identity."
+        : custom_prompt;
+    std::cout << "[Prompt]       " << prompt << "\n";
+    auto hub_res = hub_agent->run(prompt);
+    if (!hub_res) {
+      std::cerr << "[Hub Run Failed] " << hub_res.error().message << "\n";
+      return 1;
+    }
+    std::cout << "[Hub Out]      model=" << hub_res->model
+              << " steps=" << hub_res->steps.size()
+              << " durationMs=" << hub_res->duration_ms << "\n";
+    std::cout << "[Hub Text]\n" << hub_res->text << "\n";
+    return 0;
+  }
+
+  // Default 5-layer verification run:
   // 1. Run OOP C++23 Class (`class OpsAnalystAgent : public liate::Agent`)
   OpsAnalystAgent ops(root);
   if (print_layer_summary(ops, "1. OOP C++23 Class: OpsAnalystAgent") != 0) {
     return 1;
   }
 
-  std::cout << "[Turn 1] Running C++23 ReActLoop with tools (`builtin:math` + `builtin:datetime`)...\n";
-  auto turn1 = ops.run(
-      "Compute (42 * 1337) + 6 using your math tool and tell me the current UTC time using your datetime tool.");
+  std::string turn1_prompt = custom_prompt.empty()
+      ? "Compute (42 * 1337) + 6 using your math tool and tell me the current UTC time using your datetime tool."
+      : custom_prompt;
+  std::cout << "[Turn 1] Prompt: " << turn1_prompt << "\n";
+  auto turn1 = ops.run(turn1_prompt);
   if (!turn1) {
     std::cerr << "[Turn 1 Failed] " << turn1.error().message << "\n";
     return 1;
@@ -111,22 +150,25 @@ int main(int argc, char** argv) {
   }
   std::cout << "[Turn 1 Text]  " << turn1->text << "\n";
 
-  // 2. Verify Layer [I] Memory persistence across turns
-  std::cout << "[Turn 2] Verifying Layer [I] Memory recall...\n";
-  auto turn2 = ops.run("What exact number did we just calculate in Turn 1? Reply in one short sentence.");
-  if (!turn2) {
-    std::cerr << "[Turn 2 Failed] " << turn2.error().message << "\n";
-    return 1;
+  // 2. Verify Layer [I] Memory persistence across turns when running the default demo
+  if (custom_prompt.empty()) {
+    std::cout << "[Turn 2] Verifying Layer [I] Memory recall...\n";
+    auto turn2 = ops.run("What exact number did we just calculate in Turn 1? Reply in one short sentence.");
+    if (!turn2) {
+      std::cerr << "[Turn 2 Failed] " << turn2.error().message << "\n";
+      return 1;
+    }
+    std::cout << "[Turn 2 Text]  " << turn2->text << "\n";
   }
-  std::cout << "[Turn 2 Text]  " << turn2->text << "\n";
 
-  // 3. Verify Hub parity: load & run a real Hub agent (`hub/agents/*/agent.json`) via C++23 Agent::from_file
-  auto hub_agent = liate::Agent::from_file(hub_path);
+  // 3. Verify Hub parity: load & run a real Hub agent (`hub/agents/neon-deepseek-agent/agent.json`)
+  std::string default_hub = (root / "hub/agents/neon-deepseek-agent/agent.json").string();
+  auto hub_agent = liate::Agent::from_file(default_hub);
   if (!hub_agent) {
     std::cerr << "[Hub Load Failed] " << hub_agent.error().message << "\n";
     return 1;
   }
-  if (print_layer_summary(*hub_agent, "2. Hub Agent Loaded in C++23: " + hub_path) != 0) {
+  if (print_layer_summary(*hub_agent, "2. Hub Agent Loaded in C++23: " + default_hub) != 0) {
     return 1;
   }
   auto hub_res = hub_agent->run("Say hello in 1 short sentence confirming your model and agent identity.");

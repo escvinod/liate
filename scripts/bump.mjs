@@ -23,7 +23,7 @@ function checkVersions() {
     { file: 'CMakeLists.txt', extract: (t) => t.match(/project\(liate_cpp VERSION ([^\s)]+)/)?.[1] },
     { file: 'Cargo.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
     { file: 'src/core/c_api.cpp', extract: (t) => t.match(/liate_cpp_version\(void\)\s*\{\s*return "([^"]+)";/)?.[1] },
-    { file: 'src/cli/main.cpp', extract: (t) => t.match(/liate\.cpp v([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] },
+    { file: 'liate.cpp', extract: (t) => t.match(/liate\.cpp v([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] },
     { file: 'src/runtime/server.cpp', extract: (t) => t.match(/o\["version"\] = Json\("([^"]+)"\)/)?.[1] },
     { file: 'rust/mcp/src/http.rs', extract: (t) => t.match(/user_agent\("Liate-Cpp\/([^"]+)"\)/)?.[1] },
     { file: 'sdk/liate-ts/package.json', extract: (t) => JSON.parse(t).version },
@@ -101,8 +101,8 @@ function updateFile(relPath, pattern, replacement) {
 updateFile('CMakeLists.txt', /project\(liate_cpp VERSION [^\s)]+/, `project(liate_cpp VERSION ${targetVersion}`);
 updateFile('Cargo.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
 updateFile('src/core/c_api.cpp', /(liate_cpp_version\(void\)\s*\{\s*return ")[^"]+(")/, `$1${targetVersion}$2`);
-updateFile('src/cli/main.cpp', /liate\.cpp v\d+\.\d+\.\d+/g, `liate.cpp v${targetVersion}`);
-updateFile('src/cli/main.cpp', /\(v\d+\.\d+\.\d+\)/g, `(v${targetVersion})`);
+updateFile('liate.cpp', /liate\.cpp v\d+\.\d+\.\d+/g, `liate.cpp v${targetVersion}`);
+updateFile('liate.cpp', /\(v\d+\.\d+\.\d+\)/g, `(v${targetVersion})`);
 updateFile('src/runtime/server.cpp', /(o\["version"\] = Json\(")[^"]+("\))/, `$1${targetVersion}$2`);
 updateFile('rust/mcp/src/http.rs', /Liate-Cpp\/\d+\.\d+\.\d+/g, `Liate-Cpp/${targetVersion}`);
 

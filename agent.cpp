@@ -1,4 +1,4 @@
-#include "liate/agent.hpp"
+#include "liate.hpp"
 
 #include <cstdlib>
 #include <iostream>

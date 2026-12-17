@@ -131,7 +131,7 @@ target_link_libraries(liate_cpp_agent_tests PRIVATE liate_core)
 add_executable(liate_cpp_runtime_tests tests/test_runtime.cpp)
 target_link_libraries(liate_cpp_runtime_tests PRIVATE liate_core)
 
-add_executable(liate_cpp src/cli/main.cpp)
+add_executable(liate_cpp liate.cpp)
 target_link_libraries(liate_cpp PRIVATE liate_core)
 
 add_executable(liate_example_starter examples/starter_agent.cpp)

@@ -244,7 +244,7 @@ pub fn parse_module_str(input: &str) -> Result<Value, String> {
 
     if trimmed.contains("public liate::Agent")
         || trimmed.contains("public Agent")
-        || (trimmed.contains("#include \"liate/") && trimmed.contains("class "))
+        || ((trimmed.contains("#include \"liate/") || trimmed.contains("#include \"liate.hpp\"")) && trimmed.contains("class "))
     {
         let raw_obj = parse_cpp_class_static(input).map_err(|e| match e {
             CppAstParseError::Syntax(s) => format!("Failed to parse agent C++ definition: {s}"),

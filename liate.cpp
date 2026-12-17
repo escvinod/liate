@@ -41,7 +41,7 @@ void print_version() {
   constexpr const char* kOs = "posix";
 #endif
   std::cout << "liate.cpp v0.6.0 (cpp23-native / " << kOs
-            << ") | MCP rmcp v3.15 | A2A v1.0 | Runtime for Object-Oriented Agents\n";
+            << ") | MCP rmcp v3.16 | A2A v1.0 | Runtime for Object-Oriented Agents\n";
 }
 
 std::expected<fs::path, std::string> resolve_agent_file(std::string_view target) {

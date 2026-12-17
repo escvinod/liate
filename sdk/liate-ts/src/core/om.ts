@@ -143,9 +143,36 @@ export class liate {
   }
 
   /**
+   * Executes the agent via the native C++23 + Rust engine (`libliate` / `liate.dll`) when loaded on Bun/native hosts.
+   */
+  public async runNative(input: string, options?: { modelTag?: string }): Promise<AgentRunResult> {
+    const { getNativeCppBridge } = await import("@/core/cpp-bridge");
+    const bridge = getNativeCppBridge();
+    if (!bridge) {
+      throw new Error("[Liate C++ Bridge]: Native C++23 library not available in this runtime.");
+    }
+    const res = bridge.runSpec(this.toModule(), input, options?.modelTag || "");
+    if (!res?.ok) {
+      throw new Error(res?.error || "[Liate C++ Bridge]: Native execution failed.");
+    }
+    return {
+      text: String(res.text ?? ""),
+      steps: [],
+      totalSteps: Number(res.stepsCount ?? 0),
+      model: String(res.model ?? ""),
+      durationMs: Number(res.durationMs ?? 0),
+      finishReason: res.paused ? "paused_for_approval" : "stop",
+      checkpointId: res.checkpointId,
+    };
+  }
+
+  /**
    * Executes the agent on a user input via the autonomous ReAct reasoning loop
    */
   public async run(input: string, options?: AgentExecutionOptions): Promise<AgentRunResult> {
+    if (options?.useNativeCpp) {
+      return this.runNative(input, { modelTag: options.modelTag });
+    }
     const runner = await this.getRunner();
     return runner.run(input, options);
   }

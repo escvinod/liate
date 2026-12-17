@@ -14,7 +14,7 @@ const Json* lookup_state_path(const OrchestrationContext& ctx, std::string_view 
   std::string_view rem = key;
   if (rem.starts_with("state.")) rem.remove_prefix(6);
 
-  if (rem.starts_with("steps.")) {
+  if (rem.starts_with("steps.") || rem.starts_with("nodes.")) {
     rem.remove_prefix(6);
     size_t dot = rem.find('.');
     std::string step_id(dot == std::string_view::npos ? rem : rem.substr(0, dot));

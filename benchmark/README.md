@@ -25,7 +25,7 @@ These results were produced by running `bun benchmark/benchmark_runtime.ts` on l
 ```
 ================================================================================
 ⚡  OPENLIATE (LIATE) — REAL RUNTIME & FRAMEWORK BENCHMARK SUITE
-    Repository: openliate/liate (Core Framework & OM Runtime)
+    Repository: escvinod/liate (Liate C++23 + Rust Runtime & SDKs)
     Mode: 100% REAL HARDWARE & REAL INFERENCE (NO MOCKS, NO SIMULATION)
 ================================================================================
 

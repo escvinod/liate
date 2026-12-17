@@ -65,11 +65,18 @@ target_include_directories(liate_core
 target_link_libraries(liate_core PUBLIC "${LIATE_RUST_CORE_LIB}" SQLite3::SQLite3)
 
 add_library(liate_shared SHARED src/core/c_api.cpp)
-set_target_properties(liate_shared PROPERTIES OUTPUT_NAME "liate" PREFIX "")
+set_target_properties(liate_shared PROPERTIES OUTPUT_NAME "liate")
+if(WIN32)
+  set_target_properties(liate_shared PROPERTIES PREFIX "")
+endif()
 target_compile_definitions(liate_shared PRIVATE LIATE_EXPORTS)
 target_link_libraries(liate_shared PRIVATE liate_core)
 if(MINGW)
   target_link_options(liate_shared PRIVATE -static-libgcc -static-libstdc++)
+elseif(UNIX AND NOT APPLE)
+  set_target_properties(liate_shared PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+elseif(APPLE)
+  set_target_properties(liate_shared PROPERTIES BUILD_RPATH "@loader_path" INSTALL_RPATH "@loader_path")
 endif()
 
 if(WIN32)
@@ -86,6 +93,19 @@ if(WIN32)
     set(LIATE_PTHREAD_DLL "C:/msys64/ucrt64/bin/libwinpthread-1.dll")
   endif()
   target_link_libraries(liate_core PUBLIC ws2_32 bcrypt userenv ntdll)
+elseif(APPLE)
+  if(EXISTS "${LIATE_RUST_RELEASE_DIR}/libliate_rust_core.dylib")
+    set(LIATE_RUST_DLL "${LIATE_RUST_RELEASE_DIR}/libliate_rust_core.dylib")
+  elseif(EXISTS "${LIATE_RUST_DEBUG_DIR}/libliate_rust_core.dylib")
+    set(LIATE_RUST_DLL "${LIATE_RUST_DEBUG_DIR}/libliate_rust_core.dylib")
+  endif()
+else()
+  if(EXISTS "${LIATE_RUST_RELEASE_DIR}/libliate_rust_core.so")
+    set(LIATE_RUST_DLL "${LIATE_RUST_RELEASE_DIR}/libliate_rust_core.so")
+  elseif(EXISTS "${LIATE_RUST_DEBUG_DIR}/libliate_rust_core.so")
+    set(LIATE_RUST_DLL "${LIATE_RUST_DEBUG_DIR}/libliate_rust_core.so")
+  endif()
+  target_link_libraries(liate_core PUBLIC dl pthread)
 endif()
 
 enable_testing()
@@ -117,42 +137,48 @@ target_link_libraries(liate_cpp PRIVATE liate_core)
 add_executable(liate_example_starter examples/starter_agent.cpp)
 target_link_libraries(liate_example_starter PRIVATE liate_core)
 
+add_executable(liate_agent_cpp agent.cpp)
+target_link_libraries(liate_agent_cpp PRIVATE liate_core)
+
 add_executable(liate_cpp_bench benchmark/benchmark_cpp.cpp)
 target_link_libraries(liate_cpp_bench PRIVATE liate_core)
 if(MINGW)
   target_link_options(liate_cpp PRIVATE -static-libgcc -static-libstdc++)
   target_link_options(liate_example_starter PRIVATE -static-libgcc -static-libstdc++)
+  target_link_options(liate_agent_cpp PRIVATE -static-libgcc -static-libstdc++)
   target_link_options(liate_cpp_bench PRIVATE -static-libgcc -static-libstdc++)
 endif()
 
-if(WIN32)
-  foreach(target_name liate_cpp liate_example_starter liate_cpp_bench liate_shared liate_cpp_tests liate_cpp_env_tests liate_cpp_llm_tests liate_cpp_integration_tests liate_cpp_tools_tests liate_cpp_agent_tests liate_cpp_runtime_tests)
-    if(MINGW)
-      target_link_options(${target_name} PRIVATE -static-libgcc -static-libstdc++)
-    endif()
-    if(DEFINED LIATE_RUST_DLL)
-      add_custom_command(TARGET ${target_name} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${LIATE_RUST_DLL}"
-          "$<TARGET_FILE_DIR:${target_name}>"
-      )
-    endif()
-    if(DEFINED LIATE_SQLITE_DLL)
-      add_custom_command(TARGET ${target_name} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${LIATE_SQLITE_DLL}"
-          "$<TARGET_FILE_DIR:${target_name}>"
-      )
-    endif()
-    if(DEFINED LIATE_PTHREAD_DLL)
-      add_custom_command(TARGET ${target_name} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${LIATE_PTHREAD_DLL}"
-          "$<TARGET_FILE_DIR:${target_name}>"
-      )
-    endif()
-  endforeach()
-endif()
+foreach(target_name liate_cpp liate_example_starter liate_agent_cpp liate_cpp_bench liate_shared liate_cpp_tests liate_cpp_env_tests liate_cpp_llm_tests liate_cpp_integration_tests liate_cpp_tools_tests liate_cpp_agent_tests liate_cpp_runtime_tests)
+  if(MINGW)
+    target_link_options(${target_name} PRIVATE -static-libgcc -static-libstdc++)
+  elseif(UNIX AND NOT APPLE)
+    set_target_properties(${target_name} PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+  elseif(APPLE)
+    set_target_properties(${target_name} PROPERTIES BUILD_RPATH "@loader_path" INSTALL_RPATH "@loader_path")
+  endif()
+  if(DEFINED LIATE_RUST_DLL)
+    add_custom_command(TARGET ${target_name} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${LIATE_RUST_DLL}"
+        "$<TARGET_FILE_DIR:${target_name}>"
+    )
+  endif()
+  if(WIN32 AND DEFINED LIATE_SQLITE_DLL)
+    add_custom_command(TARGET ${target_name} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${LIATE_SQLITE_DLL}"
+        "$<TARGET_FILE_DIR:${target_name}>"
+    )
+  endif()
+  if(WIN32 AND DEFINED LIATE_PTHREAD_DLL)
+    add_custom_command(TARGET ${target_name} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${LIATE_PTHREAD_DLL}"
+        "$<TARGET_FILE_DIR:${target_name}>"
+    )
+  endif()
+endforeach()
 
 add_test(NAME liate_cpp_core_tests COMMAND liate_cpp_tests)
 add_test(NAME liate_cpp_env_tests COMMAND liate_cpp_env_tests)

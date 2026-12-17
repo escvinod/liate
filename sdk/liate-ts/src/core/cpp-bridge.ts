@@ -54,11 +54,18 @@ export function getNativeCppBridge(): any | null {
       liate_cpp_free_str: { args: [FFIType.ptr], returns: FFIType.void },
       liate_cpp_aum_parse: { args: [FFIType.ptr], returns: FFIType.ptr },
       liate_cpp_aum_normalize: { args: [FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_aum_resolve_env: { args: [FFIType.ptr], returns: FFIType.ptr },
       liate_cpp_aum_validate_dag: { args: [FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_aum_compare_semver: { args: [FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
       liate_cpp_om_redact_secrets: { args: [FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_om_extract_json: { args: [FFIType.ptr], returns: FFIType.ptr },
       liate_agent_from_file: { args: [FFIType.ptr], returns: FFIType.ptr },
       liate_agent_free: { args: [FFIType.ptr], returns: FFIType.void },
-      liate_agent_run_json: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.ptr }
+      liate_agent_run_json: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_run_spec: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_run_dag_json: { args: [FFIType.ptr, FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_eval_sandbox_url: { args: [FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
+      liate_cpp_build_a2a_card: { args: [FFIType.ptr, FFIType.ptr], returns: FFIType.ptr }
     });
 
     const enc = new TextEncoder();
@@ -77,8 +84,24 @@ export function getNativeCppBridge(): any | null {
       aumParse: (src: string) => JSON.parse(readAndFree(lib.symbols.liate_cpp_aum_parse(toCStr(src)))),
       aumNormalize: (spec: Record<string, any>) =>
         JSON.parse(readAndFree(lib.symbols.liate_cpp_aum_normalize(toCStr(JSON.stringify(spec))))),
+      aumResolveEnv: (module: Record<string, any>, env: Record<string, string>) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_aum_resolve_env(toCStr(JSON.stringify({ module, env }))))),
       aumValidateDag: (dag: Record<string, any>) =>
         JSON.parse(readAndFree(lib.symbols.liate_cpp_aum_validate_dag(toCStr(JSON.stringify(dag))))),
+      aumCompareSemver: (a: string, b: string) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_aum_compare_semver(toCStr(a), toCStr(b)))),
+      omRedactSecrets: (value: any, secrets: string[]) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_om_redact_secrets(toCStr(JSON.stringify({ value, secrets }))))),
+      omExtractJson: (raw: string) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_om_extract_json(toCStr(raw)))),
+      evalSandboxUrl: (url: string, sandbox: Record<string, any> = {}) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_eval_sandbox_url(toCStr(url), toCStr(JSON.stringify(sandbox))))),
+      buildA2ACard: (spec: Record<string, any>, baseUrl = "http://localhost:7071") =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_build_a2a_card(toCStr(JSON.stringify(spec)), toCStr(baseUrl)))),
+      runSpec: (spec: Record<string, any>, prompt: string, modelTag = "") =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_run_spec(toCStr(JSON.stringify(spec)), toCStr(prompt), toCStr(modelTag)))),
+      runDag: (dag: Record<string, any>, input = "", vars: Record<string, any> = {}) =>
+        JSON.parse(readAndFree(lib.symbols.liate_cpp_run_dag_json(toCStr(JSON.stringify(dag)), toCStr(input), toCStr(JSON.stringify(vars))))),
       runAgentFile: (filePath: string, prompt: string, modelTag = "") => {
         const handle = lib.symbols.liate_agent_from_file(toCStr(filePath));
         if (!handle) {

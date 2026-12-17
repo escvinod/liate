@@ -1,0 +1,122 @@
+name: C++23 & Rust Core CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'CMakeLists.txt'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'include/**'
+      - 'src/**'
+      - 'rust/**'
+      - 'tests/**'
+      - 'benchmark/benchmark_cpp.cpp'
+      - 'examples/**'
+      - 'sdk/**'
+      - 'scripts/build-cpp.mjs'
+      - '.github/workflows/ci-cpp-rust.yml'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  native-matrix:
+    name: C++23 + Rust + SDK (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+          - os: macos-latest
+            target: macos-arm64
+          - os: windows-latest
+            target: windows-x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Rust
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Install Linux C++23 & SQLite3 Dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 cmake ninja-build libsqlite3-dev pkg-config libssl-dev
+          echo "CXX=g++-14" >> $GITHUB_ENV
+
+      - name: Install macOS Dependencies
+        if: runner.os == 'macOS'
+        run: |
+          brew install ninja cmake sqlite
+
+      - name: Install Windows MSYS2 UCRT64 Toolchain
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sqlite3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Rust Workspace Tests
+        run: cargo test --workspace --locked
+
+      - name: Build C++23 Engine & Stage Binaries
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export PATH="/c/msys64/ucrt64/bin:$PATH"
+          fi
+          node scripts/build-cpp.mjs
+
+      - name: Run C++23 CTest Suite
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export PATH="/c/msys64/ucrt64/bin:$PATH"
+            ctest --test-dir build --output-on-failure
+            ./dist/cli/liate.exe --version
+          else
+            ctest --test-dir build --output-on-failure
+            ./dist/cli/liate --version
+          fi
+
+      - name: Build WASM & Verify TypeScript SDK
+        run: |
+          cd sdk/liate-ts
+          bun install --frozen-lockfile
+          bun run build:rust
+          bun run version:check
+          bun run typecheck
+          bun test tests
+
+      - name: Verify Python SDK Tests
+        shell: bash
+        run: |
+          export PYTHONPATH="$PWD/sdk/liate-py/src"
+          python -m unittest discover -s sdk/liate-py/tests -v

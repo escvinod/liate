@@ -6,6 +6,7 @@ members = [
   "rust/mcp",
   "rust/bindings-wasm",
   "rust/ffi",
+  "rust/cloudflare-worker",
 ]
 
 [workspace.package]

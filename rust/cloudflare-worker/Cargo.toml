@@ -1,0 +1,18 @@
+[package]
+name = "liate-cf-worker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cloudflare Workers (workers-rs) runtime edge entrypoint exposing Liate Rust Core (liate-aum + liate-om)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+console_error_panic_hook = "0.1"
+liate-aum = { path = "../aum" }
+liate-om = { path = "../om" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+worker = "0.9"

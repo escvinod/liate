@@ -70,6 +70,7 @@ export * from "@/core/om";
 export * from "@/core/fs";
 export * from "@/core/schema";
 export * from "@/core/version";
+export { getNativeCppBridge } from "@/core/cpp-bridge";
 export * from "@/scaffold/project";
 export { builtinFsTool } from "@/layers/tools/builtin/fs";
 

@@ -31,7 +31,8 @@ function run(cmd, args) {
   }
 }
 
-run("cargo", ["build", "-p", "liate-ffi", "--release", "--offline"]);
+const cargoArgs = ["build", "-p", "liate-ffi", "--release", process.env.CI ? "--locked" : "--offline"];
+run("cargo", cargoArgs);
 const cmakeArgs = ["-S", ".", "-B", "build", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release"];
 if (process.platform === "win32" && existsSync("C:\\msys64\\ucrt64\\bin\\g++.exe")) {
   cmakeArgs.push("-DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe");
@@ -56,12 +57,13 @@ const artifacts =
       : ["libliate.so", "liate_cpp", "libliate_rust_core.so"];
 
 for (const name of artifacts) {
-  const src = join(buildDir, name);
+  const buildCandidate = join(buildDir, name);
+  const rustCandidate = join(rootDir, "target", "release", name);
+  const src = existsSync(buildCandidate) ? buildCandidate : rustCandidate;
   if (existsSync(src)) {
     copyFileSync(src, join(distCppDir, name));
-    if (name !== "liate.dll" && name !== "libliate.dylib" && name !== "libliate.so") {
-      const targetName =
-        name === "liate_cpp.exe" ? "liate.exe" : name === "liate_cpp" ? "liate" : name;
+    if (name === "liate_cpp.exe" || name === "liate_cpp") {
+      const targetName = name === "liate_cpp.exe" ? "liate.exe" : "liate";
       copyFileSync(src, join(distCliDir, targetName));
     }
   }

@@ -69,7 +69,7 @@ const opsTeam = MultiAgent.supervisor({
     writer: { role: "writer", intent: "Write final concise brief" }
   },
   maxTurns: 8,
-  blackboard: { repo: "openliate/liate" }
+  blackboard: { repo: "escvinod/liate" }
 });
 
 const directResult = await opsTeam.run("Verify package.json version and summarize.");

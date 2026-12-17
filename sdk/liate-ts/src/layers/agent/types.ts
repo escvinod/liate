@@ -99,6 +99,8 @@ export interface AgentExecutionOptions {
   bypassPlan?: boolean;
   /** Skip declarative Layer [A].team multi-agent orchestration */
   bypassTeam?: boolean;
+  /** Route execution directly through the compiled C++23 + Rust native engine (`libliate` / `liate.dll`) when available */
+  useNativeCpp?: boolean;
   /** Skip declarative Layer [A].framework external adapter delegation */
   bypassFramework?: boolean;
   /** Optional Layer [E] sandbox policy override (paths, read-only, network) */

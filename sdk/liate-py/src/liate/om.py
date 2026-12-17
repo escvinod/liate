@@ -596,6 +596,24 @@ class liate:
             options=options,
         )
 
+    def run_native(self, prompt: str, model_tag: str = "") -> AgentRunResult:
+        """Executes the agent directly in the native C++23 + Rust engine (`liate.dll` / `libliate.so`)."""
+        from ._cpp_bridge import cpp_run_spec
+
+        res = cpp_run_spec(self.to_module(), prompt, model_tag)
+        if not res.get("ok"):
+            raise RuntimeError(res.get("error") or "[Liate C++ Bridge]: Native execution failed.")
+        return AgentRunResult(
+            response=str(res.get("text") or ""),
+            steps=[],
+            execution_time_ms=float(res.get("durationMs") or 0.0),
+            agent=self._get_agent_name(self._raw_layers()["A"]),
+            finish_reason="paused_for_approval" if res.get("paused") else "stop",
+            checkpoint_id=res.get("checkpointId"),
+            run_id=res.get("runId"),
+            raw=res,
+        )
+
     def stream(self, prompt: str, session_id: Optional[str] = None) -> Iterator[Dict[str, Any]]:
         """Streams live SSE token and step events via OpenLiate /stream API."""
         return self._client.stream(module=self.to_module(), prompt=prompt, session_id=session_id)

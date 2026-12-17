@@ -17,6 +17,26 @@ char* dup_cstr(const std::string& s) {
   return buf;
 }
 
+std::string serialize_agent_run_result(
+    const std::expected<liate::AgentRunResult, liate::OrchestrationError>& res) {
+  liate::Json obj = liate::Json::object();
+  if (!res) {
+    obj["ok"] = liate::Json(false);
+    obj["error"] = liate::Json(res.error().message);
+  } else {
+    obj["ok"] = liate::Json(true);
+    obj["text"] = liate::Json(res->text);
+    obj["model"] = liate::Json(res->model);
+    obj["runId"] = liate::Json(res->run_id);
+    obj["traceId"] = liate::Json(res->trace_id);
+    obj["paused"] = liate::Json(res->paused);
+    if (!res->checkpoint_id.empty()) obj["checkpointId"] = liate::Json(res->checkpoint_id);
+    obj["stepsCount"] = liate::Json(static_cast<int64_t>(res->steps.size()));
+    obj["durationMs"] = liate::Json(res->duration_ms);
+  }
+  return obj.dump();
+}
+
 }  // namespace
 
 extern "C" {
@@ -88,6 +108,14 @@ liate_agent_t* liate_agent_create(
   return handle;
 }
 
+liate_agent_t* liate_agent_create_from_spec(const char* aum_json) {
+  auto res = liate::Agent::from_spec_source(aum_json ? aum_json : "{}");
+  if (!res) return nullptr;
+  auto* handle = new liate_agent_t();
+  handle->impl = std::move(*res);
+  return handle;
+}
+
 liate_agent_t* liate_agent_from_file(const char* path) {
   if (!path) return nullptr;
   auto res = liate::Agent::from_file(path);
@@ -126,23 +154,127 @@ char* liate_agent_run_json(liate_agent_t* agent, const char* prompt, const char*
   if (!agent) return nullptr;
   liate::AgentRunOptions opts;
   if (model_tag && *model_tag) opts.model_tag = model_tag;
-  auto res = agent->impl.run(prompt ? prompt : "", std::move(opts));
-  liate::Json obj = liate::Json::object();
-  if (!res) {
-    obj["ok"] = liate::Json(false);
-    obj["error"] = liate::Json(res.error().message);
-  } else {
-    obj["ok"] = liate::Json(true);
-    obj["text"] = liate::Json(res->text);
-    obj["model"] = liate::Json(res->model);
-    obj["runId"] = liate::Json(res->run_id);
-    obj["traceId"] = liate::Json(res->trace_id);
-    obj["paused"] = liate::Json(res->paused);
-    if (!res->checkpoint_id.empty()) obj["checkpointId"] = liate::Json(res->checkpoint_id);
-    obj["stepsCount"] = liate::Json(static_cast<int64_t>(res->steps.size()));
-    obj["durationMs"] = liate::Json(res->duration_ms);
+  return dup_cstr(serialize_agent_run_result(agent->impl.run(prompt ? prompt : "", std::move(opts))));
+}
+
+char* liate_cpp_run_spec(const char* spec_json, const char* prompt, const char* model_tag) {
+  auto ag_res = liate::Agent::from_spec_source(spec_json ? spec_json : "{}");
+  if (!ag_res) {
+    liate::Json err = liate::Json::object();
+    err["ok"] = liate::Json(false);
+    err["error"] = liate::Json(ag_res.error().message);
+    return dup_cstr(err.dump());
   }
-  return dup_cstr(obj.dump());
+  liate::Agent agent = std::move(*ag_res);
+  liate::AgentRunOptions opts;
+  if (model_tag && *model_tag) opts.model_tag = model_tag;
+  return dup_cstr(serialize_agent_run_result(agent.run(prompt ? prompt : "", std::move(opts))));
+}
+
+char* liate_cpp_run_dag_json(const char* dag_json, const char* input, const char* vars_json) {
+  auto parsed = liate::Json::parse(dag_json ? dag_json : "{}");
+  if (!parsed || !parsed->is_object()) {
+    return dup_cstr(R"({"ok":false,"error":"Invalid JSON object for DAG"})");
+  }
+  const liate::Json& nodes_val = (*parsed)["nodes"];
+  if (!nodes_val.is_object()) {
+    return dup_cstr(R"({"ok":false,"error":"DAG JSON requires a 'nodes' object"})");
+  }
+
+  liate::DAG dag;
+  if (const liate::Json* mc = parsed->find("maxConcurrency"); mc && mc->is_number()) {
+    dag.max_concurrency = static_cast<size_t>(std::max<int64_t>(0, mc->as_int(0)));
+  }
+
+  for (const auto& [node_id, spec] : nodes_val.as_object()) {
+    std::vector<std::string> deps;
+    if (const liate::Json* arr = spec.find("dependsOn"); arr && arr->is_array()) {
+      for (const auto& d : arr->as_array()) {
+        if (d.is_string()) deps.push_back(d.as_string());
+      }
+    }
+    liate::Step st = liate::Step::make_fn(node_id, [node_id, spec](liate::OrchestrationContext& ctx) -> std::expected<liate::Json, liate::OrchestrationError> {
+      if (const liate::Json* v = spec.find("value"); v && !v->is_null()) {
+        if (v->is_string()) return liate::Json(liate::TemplateEngine::interpolate(v->as_string(), ctx));
+        return *v;
+      }
+      if (const liate::Json* t = spec.find("template"); t && t->is_string()) {
+        return liate::Json(liate::TemplateEngine::interpolate(t->as_string(), ctx));
+      }
+      liate::Json summary = liate::Json::object();
+      summary["nodeId"] = liate::Json(node_id);
+      summary["input"] = liate::Json(ctx.goal);
+      return summary;
+    });
+    dag.add_node(std::move(st), std::move(deps));
+  }
+
+  liate::OrchestrationContext ctx;
+  ctx.goal = input ? input : "";
+  if (vars_json && *vars_json) {
+    if (auto vp = liate::Json::parse(vars_json); vp && vp->is_object()) {
+      ctx.state["vars"] = std::move(*vp);
+    }
+  }
+
+  auto res = dag.run(ctx);
+  liate::Json out = liate::Json::object();
+  if (!res) {
+    out["ok"] = liate::Json(false);
+    out["error"] = liate::Json(res.error().message);
+    return dup_cstr(out.dump());
+  }
+
+  out["ok"] = liate::Json(true);
+  out["runId"] = liate::Json(res->run_id);
+  out["durationMs"] = liate::Json(res->duration_ms);
+  liate::Json waves_arr = liate::Json::array();
+  for (const auto& w : res->waves) {
+    liate::Json row = liate::Json::array();
+    for (const auto& id : w) row.push_back(liate::Json(id));
+    waves_arr.push_back(std::move(row));
+  }
+  out["waves"] = std::move(waves_arr);
+  liate::Json visited = liate::Json::array();
+  for (const auto& id : res->visited_nodes) visited.push_back(liate::Json(id));
+  out["visitedNodes"] = std::move(visited);
+  liate::Json outputs_obj = liate::Json::object();
+  for (const auto& [k, v] : res->node_outputs) outputs_obj[k] = v;
+  out["nodeOutputs"] = std::move(outputs_obj);
+  return dup_cstr(out.dump());
+}
+
+char* liate_cpp_eval_sandbox_url(const char* url, const char* sandbox_json) {
+  liate::Json cfg = liate::Json::object();
+  if (sandbox_json && *sandbox_json) {
+    if (auto parsed = liate::Json::parse(sandbox_json); parsed && parsed->is_object()) {
+      cfg = std::move(*parsed);
+    }
+  }
+  liate::SandboxConfig sb;
+  sb.deny_network = cfg["denyNetwork"].as_bool(false);
+  if (const liate::Json* arr = cfg.find("allowedDomains"); arr && arr->is_array()) {
+    for (const auto& h : arr->as_array()) {
+      if (h.is_string()) sb.allowed_domains.push_back(h.as_string());
+    }
+  }
+  auto res = liate::SandboxGuard::assert_network_allowed(url ? url : "", sb);
+  liate::Json out = liate::Json::object();
+  out["ok"] = liate::Json(res.has_value());
+  if (!res) out["error"] = liate::Json(res.error().message);
+  return dup_cstr(out.dump());
+}
+
+char* liate_cpp_build_a2a_card(const char* spec_json, const char* base_url) {
+  auto parsed = liate::Json::parse(spec_json ? spec_json : "{}");
+  if (!parsed || !parsed->is_object()) {
+    return dup_cstr(R"({"ok":false,"error":"Invalid JSON for A2A card"})");
+  }
+  liate::Json card = liate::A2A::build_agent_card(*parsed, base_url && *base_url ? base_url : "http://localhost:7071");
+  liate::Json out = liate::Json::object();
+  out["ok"] = liate::Json(true);
+  out["data"] = std::move(card);
+  return dup_cstr(out.dump());
 }
 
 }  // extern "C"

@@ -34,6 +34,7 @@ LIATE_API liate_agent_t* liate_agent_create(
   const char* intent,
   int max_steps
 );
+LIATE_API liate_agent_t* liate_agent_create_from_spec(const char* aum_json);
 LIATE_API liate_agent_t* liate_agent_from_file(const char* path);
 LIATE_API void liate_agent_free(liate_agent_t* agent);
 
@@ -60,6 +61,30 @@ LIATE_API char* liate_agent_run_prompt(liate_agent_t* agent, const char* prompt,
  * Caller must free with `liate_cpp_free_str`.
  */
 LIATE_API char* liate_agent_run_json(liate_agent_t* agent, const char* prompt, const char* model_tag);
+
+/**
+ * Stateless 1-call execution from serialized OOP L·I·A·T·E spec JSON via C++23 Agent + ReActLoop.
+ * Caller must free with `liate_cpp_free_str`.
+ */
+LIATE_API char* liate_cpp_run_spec(const char* spec_json, const char* prompt, const char* model_tag);
+
+/**
+ * Executes a declarative DAG JSON via Rust topological validation + C++23 std::jthread waves.
+ * Caller must free with `liate_cpp_free_str`.
+ */
+LIATE_API char* liate_cpp_run_dag_json(const char* dag_json, const char* input, const char* vars_json);
+
+/**
+ * Checks a URL against Layer [E] SSRF/hostname sandbox rules and returns `{ok, error?}` JSON.
+ * Caller must free with `liate_cpp_free_str`.
+ */
+LIATE_API char* liate_cpp_eval_sandbox_url(const char* url, const char* sandbox_json);
+
+/**
+ * Builds an A2A v1.0 AgentCard JSON payload from a serialized L·I·A·T·E spec.
+ * Caller must free with `liate_cpp_free_str`.
+ */
+LIATE_API char* liate_cpp_build_a2a_card(const char* spec_json, const char* base_url);
 
 #ifdef __cplusplus
 }

@@ -1,36 +1,36 @@
 <div align="center">
 
-# Runtime Infrastructure for FDEs & AI Agent Builders.
-## Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud.
-### 5-Layer Architecture · Class = Agent
+# Runtime for Object-Oriented Agents.
+## Build Once, Run Anywhere — A Class is an Agent · C++23 + Rust.
+### Bring Your Own Framework · Deploy Anywhere (`liate.cpp`)
 
 `L[llm] · I[integration] · A[agent] · T[tools] · E[environment]`
 
 <br>
 
 <p align="center">
-  <a href="https://docs.openliate.tech"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(docs.openliate.tech)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
-  <a href="https://github.com/OpenLiate/OpenLiate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
-  <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/OpenLiate/OpenLiate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
+  <a href="https://docs.liate.dev"><img src="https://img.shields.io/badge/Docs_Powered_by-Mintlify_(docs.liate.dev)-white?logo=mintlify&logoColor=18E299&labelColor=black&style=flat-square" alt="Docs Powered by Mintlify"></a>
+  <a href="https://github.com/escvinod/liate/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-white?labelColor=black&style=flat-square" alt="License: MIT"></a>
+  <a href="https://sarvam.ai"><img src="https://raw.githubusercontent.com/escvinod/liate/main/assets/sarvam-badge.svg" alt="Powered by Sarvam AI Startup Program"></a>
   <a href="https://exa.ai"><img src="https://img.shields.io/badge/Powered_by-Exa.ai_Startup_Program-white?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDU1NCA1MjgiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTQsMzc4IEwyNiw0NDAgTDI2Miw1MjMgTDI5MSw1MjMgTDUyNyw0NDAgTDU0OSwzNzkgTDMxMyw0IEwyNDAsNFogTTEwOCw0MDQgTDExOSwzOTkgTDI3MSwzNDYgTDI4MiwzNDYgTDQ0Miw0MDIgTDQ0Niw0MDUgTDQ0Niw0MTYgTDQ0NCw0MTggTDI4Myw0NzQgTDI3MCw0NzQgTDExMiw0MTkgTDEwOCw0MTZaIE0zMDMsOTggTDMxMCw5NiBMMzE0LDk3IEw0NzEsMzQ2IEw0NzEsMzQ5IEw0NjMsMzU4IEwzMDEsMzAxIEwzMDEsMTAwWiBNMjUwLDk4IEwyNTIsMTAwIEwyNTIsMzAxIEw5MCwzNTggTDgyLDM0OSBMODIsMzQ2IEwyMzksOTcgTDI0Myw5NloiLz48L3N2Zz4%3D&labelColor=black&style=flat-square" alt="Powered by Exa.ai Startup Program"></a>
-  <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/OpenLiate/OpenLiate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
-  <a href="https://codespaces.new/OpenLiate/OpenLiate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
-  <a href="https://github.com/OpenLiate/OpenLiate/releases"><img src="https://img.shields.io/badge/version-v0.5.1-white?labelColor=black&style=flat-square" alt="v0.5.1"></a>
+  <a href="https://mintlify.com"><img src="https://raw.githubusercontent.com/escvinod/liate/main/assets/mintlify-badge.svg" alt="Powered by Mintlify OSS Program"></a>
+  <a href="https://codespaces.new/escvinod/liate"><img src="https://img.shields.io/badge/Codespaces-1--Click_Run-white?logo=github&logoColor=white&labelColor=black&style=flat-square" alt="Open in GitHub Codespaces"></a>
+  <a href="https://github.com/escvinod/liate/releases"><img src="https://img.shields.io/badge/version-v0.6.0-white?labelColor=black&style=flat-square" alt="v0.6.0"></a>
   <img src="https://img.shields.io/badge/Bun-Supported-white?logo=bun&logoColor=white&labelColor=black&style=flat-square" alt="Bun">
   <img src="https://img.shields.io/badge/Node.js-Supported-white?logo=node.js&logoColor=5FA04E&labelColor=black&style=flat-square" alt="Node.js">
   <img src="https://img.shields.io/badge/Deno-Supported-white?logo=deno&logoColor=white&labelColor=black&style=flat-square" alt="Deno">
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fnpm-openliate.json&logo=npm&logoColor=CB3837&labelColor=black&style=flat-square" alt="npm openliate"></a>
+  <a href="https://www.npmjs.com/package/openliate"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fescvinod%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fnpm-openliate.json&logo=npm&logoColor=CB3837&labelColor=black&style=flat-square" alt="npm openliate"></a>
   &nbsp;
-  <a href="https://www.npmjs.com/package/@openliate/liate"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fnpm-scoped.json&logo=npm&logoColor=CB3837&labelColor=black&style=flat-square" alt="npm @openliate/liate"></a>
+  <a href="https://www.npmjs.com/package/@openliate/liate"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fescvinod%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fnpm-scoped.json&logo=npm&logoColor=CB3837&labelColor=black&style=flat-square" alt="npm @openliate/liate"></a>
   &nbsp;&bull;&nbsp;
-  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/liate-v0.5.1-white?logo=pypi&logoColor=FFD43B&label=liate&labelColor=black&color=white&style=flat-square" alt="PyPI liate"></a>
+  <a href="https://pypi.org/project/liate/"><img src="https://img.shields.io/badge/liate-v0.6.0-white?logo=pypi&logoColor=FFD43B&label=liate&labelColor=black&color=white&style=flat-square" alt="PyPI liate"></a>
   &nbsp;
-  <a href="https://pypi.org/project/openliate/"><img src="https://img.shields.io/badge/openliate-v0.5.1-white?logo=pypi&logoColor=FFD43B&label=openliate&labelColor=black&color=white&style=flat-square" alt="PyPI openliate"></a>
+  <a href="https://pypi.org/project/openliate/"><img src="https://img.shields.io/badge/openliate-v0.6.0-white?logo=pypi&logoColor=FFD43B&label=openliate&labelColor=black&color=white&style=flat-square" alt="PyPI openliate"></a>
   &nbsp;&bull;&nbsp;
-  <a href="#traction"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fvinodhatti%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads"></a>
+  <a href="#traction"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fescvinod%2F4e50442b9bc06000069dd0c1552ab66b%2Fraw%2Fdownloads.json&style=flat-square&labelColor=black" alt="Total Downloads"></a>
 </p>
 
 <p align="center">
@@ -44,22 +44,70 @@
 > **#1 Selected for Sarvam AI Startup Program 2026** <sup>IN</sup> — Indic AI Infrastructure  
 > **#2 Selected for Exa.ai Startup Program** — Neural Web Search & Retrieval Infrastructure  
 > **#3 Selected for Mintlify OSS Program** — Official OSS Partner · Docs Powered by Mintlify  
-> Built by **[OpenLiate](https://github.com/OpenLiate/OpenLiate)** — 5-Layer Architecture (`AUM` & `OM` Runtime) · Class = Agent
+> Built by **[escvinod](https://github.com/escvinod/liate)** — 5-Layer Architecture (`AUM` & `OM` Runtime) · Class = Agent
 
 <br>
 
 > ### *5-Layer Architecture across models, integration, agents, tools, and environment.*  
-> **Wire client databases, SOP runbooks, and MCP servers onto any cloud — Bring Any Framework, Any Cloud.**  
-> *Runtime Infrastructure for FDEs & AI Agent Builders. Built for Developers. By Developers.*
+> **Runtime for Object-Oriented Agents.** **Build Once, Run Anywhere — C++23 + Rust Core (`liate.cpp`).** A Class is an Agent across C++, TypeScript, Python & JSON (`agent.cpp` · `agent.ts` · `agent.py` · `agent.json`). Bring Your Own AI Agent Framework.  
+> *Run LangChain, LangGraph, Mastra, AutoGen, CrewAI, PydanticAI, and Vercel AI SDK pipelines inside one object-oriented 5-layer runtime for FDEs & AI agent builders — wire client databases, RAG knowledge, durable HITL workflows, sandboxed credentials, A2A peers, and MCP servers onto any cloud. Built for Developers. By Developers.*
 
 </div>
 
-## <a id="instant-install"></a>[0] Quickstart & Local Run
+## <a id="instant-install"></a>[0] `liate.cpp` — Quickstart & Local Run
 
-| Role | TypeScript / JavaScript | Python |
-| :--- | :--- | :--- |
-| **CLI & Global Install** | `npm install -g openliate` | `pip install openliate` |
-| **Agentic App / Product SDK** *(Build on Top of Liate)* | `npm install @openliate/liate` | `pip install liate` |
+`llama.cpp` is to Models what **`liate.cpp`** is to AI Agents: one native **C++23** + **Rust (`aum`, `om`, `rmcp v3.15`)** core powering **`C++`**, **TypeScript (`sdk/liate-ts`)**, and **Python (`sdk/liate-py`)** from a single `L·I·A·T·E` runtime.
+
+```cpp
+// examples/starter_agent.cpp — 1 Class = 1 AI Agent in pure C++23
+#include "liate/agent.hpp"
+
+class StarterAgent : public liate::Agent {
+ public:
+  StarterAgent() {
+    llm = "sarvam/sarvam-105b";         // or "llamacpp/local-model" (:8080/v1)
+    integration = {{"memory", "ephemeral"}};
+    agent.name = "StarterCppAgent";
+    agent.intent = "Concise engineering assistant built in pure C++23 on L·I·A·T·E.";
+    tools = {"builtin:math", "builtin:datetime"};
+  }
+};
+```
+
+```bash
+# Build native C++23 + Rust core, shared library (liate.dll / libliate.so), and CLI:
+cargo build -p liate-ffi --release
+cmake -S . -B build -G Ninja
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+
+# Run an agent natively from the C++23 CLI:
+./build/liate_cpp run sarvam-agent "Hello Agent"
+```
+
+```text
+Liate/                        # liate.cpp — Pure C++23 + Rust Headless Agent Engine
+├── include/liate/            # Public C++23 headers & C ABI (`agent.hpp`, `c_api.h`)
+├── src/
+│   ├── llm/                  # [L] Providers (Sarvam, Neon, Cloudflare, OpenRouter, llamacpp), Router, SSE
+│   ├── integration/          # [I] SQLite/File Memory, Knowledge, Connectors
+│   ├── agent/                # [A] ReActLoop, DAG/Graph/Plan/MultiAgent, HITL Checkpoints
+│   ├── tools/                # [T] Builtins (`fs`, `math`, `datetime`) + Official Rust rmcp v3.15
+│   ├── environment/          # [E] `.env`, SandboxGuard, Redacted Logs, `gen_ai.*` Telemetry
+│   ├── runtime/              # HTTP Server, A2A v1.0, Cron Scheduler
+│   ├── cli/                  # Native `liate` CLI entrypoint (`main.cpp`)
+│   └── core/                 # `agent.cpp`, `c_api.cpp`, `json.cpp`, `rust_bridge.cpp`
+├── rust/                     # Guardrail & Protocol Substrate (`aum/`, `om/`, `mcp/`, `ffi/`, `bindings-wasm/`)
+├── sdk/                      # Polyglot Language Bindings (`liate-ts/`, `liate-py/`)
+├── hub/                      # 35 Ready-to-Run Reference Agents
+├── examples/                 # C++23 Examples (`starter_agent.cpp`)
+└── tests/                    # Native C++23 CTest Suite (`7/7`)
+```
+
+| Role | Native Engine (`C++23`) | TypeScript (`sdk/liate-ts`) | Python (`sdk/liate-py`) |
+| :--- | :--- | :--- | :--- |
+| **CLI & Global Install** | `bun run build:cpp` (`dist/cli/liate`) | `npm install -g openliate` | `pip install openliate` |
+| **Agentic App / Product SDK** *(Build on Top of Liate)* | Link `liate_core` / `include/liate/agent.hpp` | `npm install @openliate/liate` | `pip install liate` |
 
 > [!TIP]
 > **Run & Deploy:** Install `openliate` globally (`npm` or `pip`).  
@@ -69,12 +117,12 @@
 
 ```powershell
 # Windows (PowerShell)
-powershell -c "irm https://openliate.tech/install.ps1 | iex"
+powershell -c "irm https://liate.dev/install.ps1 | iex"
 ```
 
 ```bash
 # macOS / Linux (Bash)
-curl -fsSL https://openliate.tech/install.sh | bash
+curl -fsSL https://liate.dev/install.sh | bash
 ```
 
 ```bash
@@ -110,7 +158,7 @@ liate serve --port 7071
 ```
 
 > **Prefer 1-Click in Browser?**  
-> Run Liate instantly inside [GitHub Codespaces](https://codespaces.new/OpenLiate/OpenLiate) with zero local setup.
+> Run Liate instantly inside [GitHub Codespaces](https://codespaces.new/escvinod/liate) with zero local setup.
 
 
 > **Why 5 Layers? The AI Agent Architecture:**  
@@ -184,6 +232,16 @@ Liate is the first agent runtime to formally map autonomous AI agents to all 7 c
 5. **Encapsulation:** Sandboxed `environment` variables & isolated session state.
 6. **Abstraction:** Complex ReAct reasoning loops, retries, and token streaming hidden behind one high-level `.run(prompt)` method.
 7. **Composition:** Master agents composing specialized worker agents directly as sub-agent tools.
+
+### #3 `LOOA` vs. `NOOA` — Cross-Language Object-Oriented Agents (`OO Agents` / `OOP Agents`)
+
+| Capability | `LOOA` (`Liate` · `liate.cpp`) | `NOOA` (`NVIDIA-labs OO Agents`, `arXiv:2607.20709`) |
+| :--- | :--- | :--- |
+| **Category** | **Runtime for Object-Oriented Agents (`C++23` + `Rust`)** | **Python OOP Agent Framework** (`Native Python Object-Oriented Agents`) |
+| **Supported Languages** | **TypeScript**, **Python**, & declarative **`agent.json`** | Python-only object model (`...` stub methods) |
+| **Agent Architecture** | Explicit 5-Layer **`L·I·A·T·E`** contract (`llm`, `integration`, `agent`, `tools`, `environment`) | Implicit Python object fields, docstrings & method stubs |
+| **Framework Lock-In** | **Bring Your Own Framework** (`Mastra`, `CrewAI`, `LangChain`, `LangGraph`, `PydanticAI`, `AutoGen`, `AI SDK`) | Native NOOA loop only |
+| **Production Infra** | Built-in **MCP v2** (`stdio`/`HTTP`), **A2A v1.0**, `SandboxGuard`, `DurableRunStore` (SQLite), Hono **`:7071` HTTP/SSE**, & Edge WASM | In-process Python execution focus |
 
 <br>
 
@@ -469,17 +527,31 @@ Every agent implements the **Agent Unified Module (AUM)** across 5 modular layer
 > * **REST** *(Representational State Transfer)* &rarr; Defined the API era.  
 > * **LIATE** *(LLM · Integration · Agent · Tools · Environment)* &rarr; **Defines the AI Agent Era.**
 
+<br>
+
+### #3 Production Guarantees for Forward Deployed Engineers (FDEs)
+
+| FDE Production Requirement | Liate Runtime Capability (`AUM` + `OM`) |
+| :--- | :--- |
+| **Bring Any Framework (`integration.libs` & OOP)** | Wrap and run LangChain, LangGraph, Mastra, AutoGen, CrewAI, PydanticAI, or custom modules inside 1 `class extends liate` runtime unit |
+| **Durable Execution & Crash Recovery** | SQLite-backed `DurableRunStore` checkpoints multi-step workflows, DAG waves, and shared state across restarts |
+| **Human-in-the-Loop (HITL) & Long-Horizon Runs** | Pause/resume execution, interactive approval gates (`plan` + `replanOnFailure`), and scheduled `cron` jobs |
+| **Enterprise Sandbox & Secret Isolation** | `SandboxGuard` protects `.env`, SSH keys, and runtime configs while enforcing `allowedDomains` / `denyNetwork` rules |
+| **Scoped MCP Tools & Agent Skills** | Connect `stdio`/`HTTP`/`SSE` MCP servers with granular tool filters (`mcp:<server>:<tools>`) plus `skills.sh` `SKILL.md` skills |
+| **Multi-Agent Systems & A2A v1.0** | `Supervisor`, `handoff`, `swarm`, `broadcast`, and `pipeline` orchestration plus `/.well-known/agent-card.json` & `POST /a2a` |
+| **OOP Capability Transfer (`Class = Agent`)** | Clean `class extends liate` contract across TypeScript (Bun/Node/Deno/WASM) and Python for clean enterprise handoff |
+
 ---
 
 ## [5] License
 
-[MIT](LICENSE) © 2026 OpenLiate. Free and open source forever.
+[MIT](LICENSE) © 2026 escvinod. Free and open source forever.
 
 <br>
 
 <div align="center">
 
-**LIATE — Runtime Infrastructure for FDEs & AI Agent Builders · Class = Agent**
+**Liate (`liate.cpp`) — Runtime for Object-Oriented Agents · Build Once, Run Anywhere · A Class is an Agent**
 
 <br>
 

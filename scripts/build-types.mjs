@@ -10,8 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
-const outDir = path.join(root, "dist", "types");
-const tscBin = path.join(root, "node_modules", "typescript", "bin", "tsc");
+const tsRoot = path.join(root, "sdk", "liate-ts");
+const outDir = path.join(tsRoot, "dist", "types");
+const tscBin = path.join(tsRoot, "node_modules", "typescript", "bin", "tsc");
 
 if (fs.existsSync(outDir)) {
   fs.rmSync(outDir, { recursive: true, force: true });
@@ -22,15 +23,15 @@ execFileSync(
   [
     tscBin,
     "--project",
-    path.join(root, "tsconfig.json"),
+    path.join(tsRoot, "tsconfig.json"),
     "--declaration",
     "--emitDeclarationOnly",
     "--outDir",
     outDir,
     "--rootDir",
-    path.join(root, "src")
+    path.join(tsRoot, "src")
   ],
-  { cwd: root, stdio: "inherit" }
+  { cwd: tsRoot, stdio: "inherit" }
 );
 
 function rewriteAliasPaths(dir) {

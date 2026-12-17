@@ -1,0 +1,43 @@
+{
+  "llm": {
+    "default": "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+    "fast": "cloudflare/@cf/zai-org/glm-4.7-flash",
+    "vision": "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+    "ocr": "cloudflare/@cf/moondream/moondream3.1-9B-A2B",
+    "decider": "vercel/subquadratic/subq-snap-1.3",
+    "stt": "vercel/fish-audio/transcribe-2-pro",
+    "tts": "vercel/fish-audio/s3-pro"
+  },
+  "integration": {
+    "memory": "sessions/lia"
+  },
+  "agent": {
+    "name": "lia",
+    "version": "0.1.0",
+    "intent": "You are Lia, an open-source Skydive-style Windows voice and screen agent built on Liate. Inspect the screen via UI Automation + Cloudflare Vision first, use instant commands for navigation, and stay in safe dry-run mode unless explicitly asked to drive.",
+    "maxSteps": 6,
+    "skills": [
+      "./hub/agents/lia-agent/skills.md"
+    ]
+  },
+  "tools": {
+    "lia_windows": {
+      "command": "python",
+      "args": [
+        "./hub/agents/lia-agent/lia_windows_mcp.py"
+      ],
+      "tools": [
+        "inspect_screen",
+        "open_app",
+        "instant_command",
+        "desktop_action"
+      ]
+    }
+  },
+  "environment": {
+    "CLOUDFLARE_ACCOUNT_ID": "$CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN": "$CLOUDFLARE_API_TOKEN",
+    "AI_GATEWAY_API_KEY": "$AI_GATEWAY_API_KEY",
+    "LIA_MODE": "dry-run"
+  }
+}

@@ -1,17 +1,17 @@
 {
   "name": "@openliate/docs",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "OpenLiate Official Open-Source Documentation Content",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/OpenLiate/OpenLiate.git",
+    "url": "https://github.com/escvinod/liate.git",
     "directory": "docs"
   },
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://openliate.tech",
+  "homepage": "https://liate.dev",
   "exports": {
     "./docs/*": "./content/docs/*",
     "./blog/*": "./content/blog/*",

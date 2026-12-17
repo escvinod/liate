@@ -1,0 +1,1010 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liate.dev/schemas/agent.schema.json",
+  "title": "OpenLiate Agent Unified Module (AUM)",
+  "description": "Declarative 5-layer agent specification (L·I·A·T·E spec v1.0, runtime v0.6.0).",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference for editor validation."
+    },
+    "specVersion": {
+      "type": "string",
+      "description": "Liate AUM specification version (current: '1.0')."
+    },
+    "llm": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "maxTokens": {
+              "type": "number"
+            },
+            "endpoint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "model"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "additionalProperties": {}
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Layer [llm / L]: Large Model routing ('<provider>/<model>', config object, or MultiModelMap)."
+    },
+    "integration": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "memory": {
+          "type": "string"
+        },
+        "knowledge": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "state": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "agentId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {},
+      "description": "Layer [integration / I]: Session memory, vector RAG knowledge, context, and state."
+    },
+    "agent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "default": "0.0.1",
+          "type": "string"
+        },
+        "minLiateVersion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "maxSteps": {
+          "default": 10,
+          "type": "number"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subAgents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intent": {
+                "type": "string"
+              },
+              "modelTag": {
+                "type": "string"
+              },
+              "maxSteps": {
+                "type": "number"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "durable": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "workflow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "dag": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "graph": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "team": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "cron": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cron"
+              ],
+              "additionalProperties": {}
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cron": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "cron"
+                ],
+                "additionalProperties": {}
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "maxSteps"
+      ],
+      "additionalProperties": {},
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+    },
+    "tools": {
+      "default": [],
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      ],
+      "description": "Layer [tools / T]: MCP servers (stdio/HTTP), builtin tools, REST API tools, or function tools."
+    },
+    "environment": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "Layer [environment / E]: Environment variable bindings ($VAR), logs, and sandbox configuration."
+    },
+    "L": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "maxTokens": {
+              "type": "number"
+            },
+            "endpoint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "model"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "additionalProperties": {}
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Layer [llm / L]: Large Model routing ('<provider>/<model>', config object, or MultiModelMap)."
+    },
+    "I": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "memory": {
+          "type": "string"
+        },
+        "knowledge": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "state": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "agentId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {},
+      "description": "Layer [integration / I]: Session memory, vector RAG knowledge, context, and state."
+    },
+    "A": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "default": "0.0.1",
+          "type": "string"
+        },
+        "minLiateVersion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "maxSteps": {
+          "default": 10,
+          "type": "number"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subAgents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intent": {
+                "type": "string"
+              },
+              "modelTag": {
+                "type": "string"
+              },
+              "maxSteps": {
+                "type": "number"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "durable": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "workflow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "dag": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "graph": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "team": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "cron": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cron"
+              ],
+              "additionalProperties": {}
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cron": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "cron"
+                ],
+                "additionalProperties": {}
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "maxSteps"
+      ],
+      "additionalProperties": {},
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+    },
+    "T": {
+      "default": [],
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      ],
+      "description": "Layer [tools / T]: MCP servers (stdio/HTTP), builtin tools, REST API tools, or function tools."
+    },
+    "E": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "Layer [environment / E]: Environment variable bindings ($VAR), logs, and sandbox configuration."
+    },
+    "LLM": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number"
+            },
+            "maxTokens": {
+              "type": "number"
+            },
+            "endpoint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "model"
+          ],
+          "additionalProperties": {}
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "additionalProperties": {}
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Layer [llm / L]: Large Model routing ('<provider>/<model>', config object, or MultiModelMap)."
+    },
+    "Integration": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "memory": {
+          "type": "string"
+        },
+        "knowledge": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "context": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "state": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "agentId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {},
+      "description": "Layer [integration / I]: Session memory, vector RAG knowledge, context, and state."
+    },
+    "Agent": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "default": "0.0.1",
+          "type": "string"
+        },
+        "minLiateVersion": {
+          "type": "string"
+        },
+        "intent": {
+          "type": "string"
+        },
+        "maxSteps": {
+          "default": 10,
+          "type": "number"
+        },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subAgents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intent": {
+                "type": "string"
+              },
+              "modelTag": {
+                "type": "string"
+              },
+              "maxSteps": {
+                "type": "number"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "durable": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
+        "workflow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "dag": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "graph": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "team": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "cron": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cron"
+              ],
+              "additionalProperties": {}
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "cron": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "cron"
+                ],
+                "additionalProperties": {}
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "maxSteps"
+      ],
+      "additionalProperties": {},
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+    },
+    "Tools": {
+      "default": [],
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      ],
+      "description": "Layer [tools / T]: MCP servers (stdio/HTTP), builtin tools, REST API tools, or function tools."
+    },
+    "Environment": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "Layer [environment / E]: Environment variable bindings ($VAR), logs, and sandbox configuration."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "llm",
+        "agent"
+      ]
+    },
+    {
+      "required": [
+        "L",
+        "A"
+      ]
+    },
+    {
+      "required": [
+        "LLM",
+        "Agent"
+      ]
+    }
+  ],
+  "additionalProperties": true
+}

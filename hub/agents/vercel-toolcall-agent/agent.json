@@ -1,0 +1,19 @@
+{
+  "llm": "vercel/scaledown/toolcall",
+  "integration": {
+    "memory": "sessions/vercel-toolcall-agent"
+  },
+  "agent": {
+    "name": "vercel-toolcall-agent",
+    "version": "0.1.0",
+    "intent": "Dedicated tool-calling router agent powered by Scaledown Toolcall via Vercel AI Gateway ($0 free model).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "AI_GATEWAY_API_KEY": "$AI_GATEWAY_API_KEY"
+  }
+}

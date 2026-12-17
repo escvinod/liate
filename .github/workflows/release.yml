@@ -5,9 +5,9 @@ on:
     branches:
       - main
     paths:
-      - 'package.json'
-      - 'src/core/version.ts'
-      - 'sdk/python/**'
+      - 'sdk/liate-ts/package.json'
+      - 'sdk/liate-ts/src/core/version.ts'
+      - 'sdk/liate-py/**'
   workflow_dispatch:
     inputs:
       version:
@@ -38,25 +38,25 @@ jobs:
 
       - name: Build Both Packages (liate & openliate)
         run: |
-          cd sdk/python
+          cd sdk/liate-py
           python builder.py all
 
       - name: Verify Wheels with Twine
         run: |
-          cd sdk/python
+          cd sdk/liate-py
           twine check dist/*/*
 
       - name: Publish 'liate' to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: sdk/python/dist/liate/
+          packages-dir: sdk/liate-py/dist/liate/
           skip-existing: true
           verbose: true
 
       - name: Publish 'openliate' to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: sdk/python/dist/openliate/
+          packages-dir: sdk/liate-py/dist/openliate/
           skip-existing: true
           verbose: true
 
@@ -87,9 +87,11 @@ jobs:
           bun-version: latest
 
       - name: Install Dependencies
+        working-directory: sdk/liate-ts
         run: bun install
 
       - name: Build TypeScript Distributions
+        working-directory: sdk/liate-ts
         run: bun run build
 
       - name: Publish to NPM (openliate & @openliate/liate via OIDC Trusted Publishing)

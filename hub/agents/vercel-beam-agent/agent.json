@@ -1,0 +1,19 @@
+{
+  "llm": "vercel/reflection/beam-contributor",
+  "integration": {
+    "memory": "sessions/vercel-beam-agent"
+  },
+  "agent": {
+    "name": "vercel-beam-agent",
+    "version": "0.1.0",
+    "intent": "Reasoning and tool-calling edge agent powered by Reflection Beam 1.0 Contributor via Vercel AI Gateway ($0 free model).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "AI_GATEWAY_API_KEY": "$AI_GATEWAY_API_KEY"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "llm": "cloudflare/@cf/google/gemma-4-26b-a4b-it",
+  "integration": {
+    "memory": "sessions/cloudflare-agent"
+  },
+  "agent": {
+    "name": "cloudflare-agent",
+    "version": "0.1.0",
+    "intent": "Autonomous Edge Agent powered by Cloudflare Workers AI (10,000 free Neurons/day) and Liate built-in tools.",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "CLOUDFLARE_ACCOUNT_ID": "$CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN": "$CLOUDFLARE_API_TOKEN"
+  }
+}

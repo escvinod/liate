@@ -1,0 +1,35 @@
+{
+  "llm": {
+    "default": "cloudflare/@cf/zai-org/glm-4.7-flash",
+    "reason": "cloudflare/@cf/google/gemma-4-26b-a4b-it"
+  },
+  "integration": {
+    "memory": "sessions/finger-agent"
+  },
+  "agent": {
+    "name": "finger-agent",
+    "version": "0.1.0",
+    "intent": "Windows Hello biometric verification agent for Liate. Verifies the signed-in laptop user via the official OS fingerprint/Windows Hello prompt and binds actions to the verified device identity.",
+    "maxSteps": 5,
+    "skills": [
+      "./hub/agents/finger-agent/skills.md"
+    ]
+  },
+  "tools": {
+    "finger_sensor": {
+      "command": "python",
+      "args": [
+        "./hub/agents/finger-agent/finger_mcp.py"
+      ],
+      "tools": [
+        "check_fingerprint_sensor",
+        "verify_fingerprint",
+        "get_device_identity"
+      ]
+    }
+  },
+  "environment": {
+    "CLOUDFLARE_ACCOUNT_ID": "$CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN": "$CLOUDFLARE_API_TOKEN"
+  }
+}

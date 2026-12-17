@@ -4,8 +4,8 @@
  */
 
 import { randomBytes } from 'node:crypto';
-import { liate, type ToolDefinition } from '../../../src/liate';
-import { resilientFetch } from '../../../src/layers/llm/transport/fetch';
+import { liate, type ToolDefinition } from '../../../sdk/liate-ts/src/liate';
+import { resilientFetch } from '../../../sdk/liate-ts/src/layers/llm/transport/fetch';
 
 function assertIdentifier(name: string): string {
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {

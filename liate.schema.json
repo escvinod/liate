@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openliate.tech/schemas/agent.schema.json",
+  "$id": "https://liate.dev/schemas/agent.schema.json",
   "title": "OpenLiate Agent Unified Module (AUM)",
-  "description": "Declarative 5-layer agent specification (L·I·A·T·E spec v1.0, runtime v0.5.1).",
+  "description": "Declarative 5-layer agent specification (L·I·A·T·E spec v1.0, runtime v0.6.0).",
   "type": "object",
   "properties": {
     "$schema": {
@@ -153,6 +153,20 @@
           "default": 10,
           "type": "number"
         },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
         "skills": {
           "type": "array",
           "items": {
@@ -282,7 +296,7 @@
         "maxSteps"
       ],
       "additionalProperties": {},
-      "description": "Layer [agent / A]: Identity, intent, Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
     },
     "tools": {
       "default": [],
@@ -463,6 +477,20 @@
           "default": 10,
           "type": "number"
         },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
         "skills": {
           "type": "array",
           "items": {
@@ -592,7 +620,7 @@
         "maxSteps"
       ],
       "additionalProperties": {},
-      "description": "Layer [agent / A]: Identity, intent, Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
     },
     "T": {
       "default": [],
@@ -773,6 +801,20 @@
           "default": 10,
           "type": "number"
         },
+        "framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          ]
+        },
         "skills": {
           "type": "array",
           "items": {
@@ -902,7 +944,7 @@
         "maxSteps"
       ],
       "additionalProperties": {},
-      "description": "Layer [agent / A]: Identity, intent, Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
+      "description": "Layer [agent / A]: Identity, intent, external framework adapter (framework), Workflow, DAG, cyclic Graph, Plan, Schedule, skills, and subAgents."
     },
     "Tools": {
       "default": [],

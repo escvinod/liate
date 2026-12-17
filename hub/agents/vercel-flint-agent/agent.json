@@ -1,0 +1,19 @@
+{
+  "llm": "vercel/recursive/flint-v1.1",
+  "integration": {
+    "memory": "sessions/vercel-flint-agent"
+  },
+  "agent": {
+    "name": "vercel-flint-agent",
+    "version": "0.1.0",
+    "intent": "Structured reasoning agent powered by Recursive Flint v1.1 via Vercel AI Gateway ($0 free model).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "AI_GATEWAY_API_KEY": "$AI_GATEWAY_API_KEY"
+  }
+}

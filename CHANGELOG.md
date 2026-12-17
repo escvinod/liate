@@ -1,6 +1,18 @@
 # Changelog — Liate
 
-All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintained by OpenLiate · From India, For India, Beyond India 🇮🇳 🌍
+All notable changes to Liate (`liate.cpp`): Runtime for Object-Oriented Agents — Maintained by escvinod · https://liate.dev
+
+---
+
+## v0.6.0 (Dec 18, 2026) — C++23 Engine (`liate.cpp`) + Rust Core · Runtime for Object-Oriented Agents
+
+### v0.6.0 (Dec 18, 2026)
+- **Major Shift to C++23 (`liate.cpp`) + Rust Core:** Rebuilt the primary runtime across all 5 L·I·A·T·E layers (`include/liate/`, `src/{llm,integration,agent,tools,environment,runtime,cli,core}`) in native C++23, backed by Rust crates (`rust/aum`, `rust/om`, `rust/mcp`, `rust/ffi`, `rust/bindings-wasm`) over C ABI (`liate.dll` / `liate_cpp`).
+- **Positioning & Brand Alignment (`liate.dev`, `escvinod/liate`):** Updated runtime, CLI, SDKs, installers (`install.sh`, `install.ps1`, `Dockerfile`), skills, and docs to **`Runtime for Object-Oriented Agents`** (`A Class is an Agent`).
+- **Clean `liate.cpp` Root + Language SDKs (`sdk/`):** Organized root as a C++23 + Rust workspace with TypeScript (`sdk/liate-ts`) and Python (`sdk/liate-py`) SDKs wired to the native C++23 engine (`bun:ffi` and `ctypes` bridges).
+- **Cross-Platform Rust HTTP & MCP Transport (`rust/mcp`):** Powered by official Rust MCP SDK (`rmcp`) and `reqwest` + `native-tls` with UDP DNS fallback (`liate_http_execute`), supporting OpenRouter, Sarvam, Cloudflare Workers AI, Neon AI Gateway, and any OpenAI-compatible/Anthropic/Gemini provider.
+- **Orchestration, Memory & Checkpoints in C++23:** Native C++23 implementations for `ReactLoop`, `DAG` scheduler, `MultiAgent` teams, `CheckpointStore`, Layer `[E]` sandbox & redaction, and `liate-cpp-bench` (`benchmark/benchmark_cpp.cpp`).
+- **Synchronized `v0.6.0` Across All Targets:** Unified `CMakeLists.txt`, `Cargo.toml`, C++ CLI/server/C-API, Rust HTTP User-Agent, TypeScript SDK, Python SDK, `liate.schema.json`, `SKILL.md`, and Mintlify docs under `scripts/bump.mjs`.
 
 ---
 
@@ -49,7 +61,7 @@ All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintain
 - **Mintlify 2026 Native Migration**: Migrated full documentation to native Mintlify 2026 engine (`docs.json`), replacing legacy Fumadocs. Applied monochrome neutral dark theme (`almond`), 238-dot matrix SVG logos, smooth scrolling, and hidden scrollbars for a production-grade docs experience.
 - **Mintlify OSS Program**: OpenLiate selected for the **Mintlify OSS Program** — READMEs and MDX docs fully aligned to reflect the selection with updated badges and branding.
 - **OOP Headline Standardization**: Standardized *"A Class is an Agent"* and *"Let's Try Liate"* as the canonical headlines across all surfaces — npm, PyPI, README.md, MDX docs, and all hub agents.
-- **Ecosystem URL Unification**: All ecosystem URLs unified to `openliate.tech` (homepage) and `docs.openliate.tech` (documentation) across every README, docs page, and package config.
+- **Ecosystem URL Unification**: All ecosystem URLs unified to `liate.dev` (homepage) and `docs.liate.dev` (documentation) across every README, docs page, and package config.
 - **Sprint 7 MDX Documentation**: Fully documented all Sprint 7 runtime features — Durable Workflows, CronScheduler, A2A v1.0, HITL Checkpointing, and all 21 verified Hub Agents — in MDX for the new Mintlify docs portal.
 - **npm & PyPI Branding Alignment**: Standardized header copy and OOP positioning across both npm (`openliate`, `@openliate/liate`) and PyPI (`liate`, `openliate`) package descriptions.
 - **TypeScript Declaration Emission (`Nov 30, 2026`)**: Added generated `.d.ts` type declarations and Sprint 8 release packaging.
@@ -117,7 +129,7 @@ All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintain
 - **Dual-Package PyPI Distribution**: Published both `liate` and `openliate` Python distributions to PyPI built via Hatchling (`builder.py`).
 - **Automated GitHub Actions CI/CD**: Introduced `.github/workflows/release.yml` with OIDC PyPI publishing and npm token authentication, verified end-to-end on GitHub Actions.
 - **1-Click Operating System Installers**: Created zero-dependency installation scripts `install.ps1` (Windows PowerShell) and `install.sh` (Linux / macOS) hosted directly under `docs/public`.
-- **Fumadocs Documentation Portal Migration**: Replaced legacy static documentation engine with Next.js Fumadocs interactive documentation portal (`docs.openliate.tech`), featuring OpenAPI reference playgrounds and AI Doc Search.
+- **Fumadocs Documentation Portal Migration**: Replaced legacy static documentation engine with Next.js Fumadocs interactive documentation portal (`docs.liate.dev`), featuring OpenAPI reference playgrounds and AI Doc Search.
 - **Official Documentation Assistant (`DocGyan`)**: Cleaned up legacy `doculisa` references across codebase, hub agents, and API routes in favor of official `DocGyanAgent`.
 - **Packaging & Version Synchronizer Automation**: Implemented `scripts/packer.mjs`, `scripts/publisher.mjs`, and `scripts/bump.mjs` for synchronized version bumps across TypeScript, Python, and documentation badges.
 
@@ -130,7 +142,7 @@ All notable changes to Liate: Open Source OOP Runtime for AI Agents — Maintain
 - **Hub Reference Agents**: Reference implementations added in `hub/agents/neon-agent/` and `hub/agents/gnani-agent/`.
 
 ### v0.1.3 (Nov 14, 2026 — Mintlify Documentation Suite & Clean Architecture Specification)
-- **Mintlify Documentation Engine**: Configured complete `docs/` suite (`docs.json`) for `docs.openliate.tech`.
+- **Mintlify Documentation Engine**: Configured complete `docs/` suite (`docs.json`) for `docs.liate.dev`.
 - **Accurate API References**: Aligned `POST /run`, `GET /health`, and `/skills` with real Hono edge runtime contracts on port `7071`.
 - **Eliminated Outdated Terminology**: Stripped legacy cluster references, port discrepancies, and multi-cloud marketing claims in favor of real, verified architecture.
 - **Unified Branding**: Ensured 100% synchronization across `docs/`, `README.md`, `package.json`, and Python SDK specs.

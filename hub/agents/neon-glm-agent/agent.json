@@ -1,0 +1,20 @@
+{
+  "llm": "neon/glm-5-4",
+  "integration": {
+    "memory": "sessions/neon-glm-agent"
+  },
+  "agent": {
+    "name": "neon-glm-agent",
+    "version": "0.1.0",
+    "intent": "Flagship agentic coding and tool-calling agent powered by GLM 5.4 via Neon AI Gateway ($0 preview tier).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "NEON_AI_GATEWAY_TOKEN": "$NEON_AI_GATEWAY_TOKEN",
+    "NEON_AI_GATEWAY_BASE_URL": "$NEON_AI_GATEWAY_BASE_URL"
+  }
+}

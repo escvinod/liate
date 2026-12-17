@@ -1,0 +1,20 @@
+{
+  "llm": "neon/deepseek-v4-1-flash-1017-fast",
+  "integration": {
+    "memory": "sessions/neon-deepseek-agent"
+  },
+  "agent": {
+    "name": "neon-deepseek-agent",
+    "version": "0.1.0",
+    "intent": "Fast reasoning and coding agent powered by DeepSeek V4.1 Flash 1017 Fast via Neon AI Gateway ($0 preview tier).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "NEON_AI_GATEWAY_TOKEN": "$NEON_AI_GATEWAY_TOKEN",
+    "NEON_AI_GATEWAY_BASE_URL": "$NEON_AI_GATEWAY_BASE_URL"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "llm": "sarvam/sarvam-105b",
+  "integration": {
+    "memory": "sessions/coffeeql-agent"
+  },
+  "agent": {
+    "name": "coffeeql-agent",
+    "version": "0.1.0",
+    "intent": "Autonomous Database Operations Agent wired to CoffeeQL MCP. Always inspect connected databases and schemas via CoffeeQL tools before running reads or journaled writes.",
+    "maxSteps": 8
+  },
+  "tools": {
+    "coffeeql": {
+      "url": "https://code.coffeeql.dev/api/mcp",
+      "headers": {
+        "Authorization": "Bearer $COFFEEQL_API_KEY"
+      },
+      "tools": ["*"]
+    }
+  },
+  "environment": {
+    "SARVAM_API_KEY": "$SARVAM_API_KEY",
+    "COFFEEQL_API_KEY": "$COFFEEQL_API_KEY"
+  }
+}

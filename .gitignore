@@ -16,9 +16,15 @@ dist/
 bin/
 pkg/
 build/
+target/
 out/
 *.exe
 *.wasm
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
 *.tsbuildinfo
 
 # Runtime Agent Sessions & State

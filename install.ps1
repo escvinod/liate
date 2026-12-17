@@ -1,11 +1,11 @@
-# Liate Windows PowerShell 1-Click Installer (Bun · Node.js · Deno)
-# Maintained by OpenLiate · Runtime Infrastructure for FDEs & AI Agent Builders.
+# Liate Windows PowerShell 1-Click Installer (https://liate.dev · Bun · Node.js · Deno)
+# Maintained by escvinod (https://github.com/escvinod/liate) · Runtime for Object-Oriented Agents.
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================================" -ForegroundColor DarkGray
-Write-Host "  Liate — Runtime Infrastructure for FDEs & AI Agent Builders." -ForegroundColor Cyan
-Write-Host "  Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud" -ForegroundColor DarkGray
+Write-Host "  Liate (liate.dev) — Runtime for Object-Oriented Agents." -ForegroundColor Cyan
+Write-Host "  Build Once, Run Anywhere — C++23 + Rust · A Class is an Agent" -ForegroundColor DarkGray
 Write-Host "============================================================" -ForegroundColor DarkGray
 
 function Add-ToSessionPath([string]$Dir) {

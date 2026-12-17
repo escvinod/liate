@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import { liate, type ToolDefinition } from '../../../src/liate';
+import { liate, type ToolDefinition } from '../../../sdk/liate-ts/src/liate';
 
 /**
  * Enterprise Schema Toolkit powered by Zod

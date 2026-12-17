@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * OpenLiate Unified Version Synchronizer & Drift Checker
- * Bumps or verifies the version across all TypeScript, Python, Deno, WASM, and Docs version configs.
+ * Liate Unified Version Synchronizer & Drift Checker
+ * Bumps or verifies the version across C++23, Rust, TypeScript, Python, Deno, WASM, and Docs version configs.
  *
  * Usage:
- *   node scripts/bump.mjs 0.5.0
+ *   node scripts/bump.mjs 0.6.0
  *   node scripts/bump.mjs --check
  */
 
@@ -20,22 +20,28 @@ const arg = process.argv[2]?.trim();
 
 function checkVersions() {
   const checks = [
-    { file: 'package.json', extract: (t) => JSON.parse(t).version },
-    { file: 'deno.json', extract: (t) => JSON.parse(t).version },
-    { file: 'src/core/version.ts', extract: (t) => t.match(/export const VERSION = "([^"]+)";/)?.[1] },
-    { file: 'sdk/python/src/liate/version.py', extract: (t) => t.match(/__version__ = "([^"]+)"/)?.[1] },
-    { file: 'sdk/python/pyproject.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
-    { file: 'sdk/python/pyproject.liate.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
-    { file: 'sdk/python/pyproject.openliate.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
+    { file: 'CMakeLists.txt', extract: (t) => t.match(/project\(liate_cpp VERSION ([^\s)]+)/)?.[1] },
+    { file: 'Cargo.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
+    { file: 'src/core/c_api.cpp', extract: (t) => t.match(/liate_cpp_version\(void\)\s*\{\s*return "([^"]+)";/)?.[1] },
+    { file: 'src/cli/main.cpp', extract: (t) => t.match(/liate\.cpp v([0-9]+\.[0-9]+\.[0-9]+)/)?.[1] },
+    { file: 'src/runtime/server.cpp', extract: (t) => t.match(/o\["version"\] = Json\("([^"]+)"\)/)?.[1] },
+    { file: 'rust/mcp/src/http.rs', extract: (t) => t.match(/user_agent\("Liate-Cpp\/([^"]+)"\)/)?.[1] },
+    { file: 'sdk/liate-ts/package.json', extract: (t) => JSON.parse(t).version },
+    { file: 'sdk/liate-ts/deno.json', extract: (t) => JSON.parse(t).version },
+    { file: 'sdk/liate-ts/src/core/version.ts', extract: (t) => t.match(/export const VERSION = "([^"]+)";/)?.[1] },
+    { file: 'sdk/liate-py/src/liate/version.py', extract: (t) => t.match(/__version__ = "([^"]+)"/)?.[1] },
+    { file: 'sdk/liate-py/pyproject.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
+    { file: 'sdk/liate-py/pyproject.liate.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
+    { file: 'sdk/liate-py/pyproject.openliate.toml', extract: (t) => t.match(/^version = "([^"]+)"/m)?.[1] },
     { file: 'skills/liate/SKILL.md', extract: (t) => t.match(/^\s*version:\s*"([^"]+)"/m)?.[1] },
     { file: 'docs/package.json', extract: (t) => JSON.parse(t).version },
     { file: 'docs/content/docs/logo/dark.svg', extract: (t) => t.match(/>v([^<]+)</)?.[1] },
     { file: 'docs/content/docs/logo/light.svg', extract: (t) => t.match(/>v([^<]+)</)?.[1] },
   ];
 
-  const expected = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  const expected = JSON.parse(fs.readFileSync(path.join(root, 'sdk', 'liate-ts', 'package.json'), 'utf8')).version;
   if (!expected || !SEMVER_RE.test(expected)) {
-    console.error(`[Error] package.json contains invalid SemVer: '${expected}'`);
+    console.error(`[Error] sdk/liate-ts/package.json contains invalid SemVer: '${expected}'`);
     process.exit(1);
   }
 
@@ -75,7 +81,7 @@ if (!targetVersion || !SEMVER_RE.test(targetVersion)) {
 }
 
 console.log(`\n========================================`);
-console.log(` Bumping OpenLiate to version: v${targetVersion}`);
+console.log(` Bumping Liate to version: v${targetVersion}`);
 console.log(`========================================\n`);
 
 function updateFile(relPath, pattern, replacement) {
@@ -91,35 +97,44 @@ function updateFile(relPath, pattern, replacement) {
   }
 }
 
-// 1. Root package.json
-const pkgPath = path.join(root, 'package.json');
+// 0. C++23 & Rust Core
+updateFile('CMakeLists.txt', /project\(liate_cpp VERSION [^\s)]+/, `project(liate_cpp VERSION ${targetVersion}`);
+updateFile('Cargo.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
+updateFile('src/core/c_api.cpp', /(liate_cpp_version\(void\)\s*\{\s*return ")[^"]+(")/, `$1${targetVersion}$2`);
+updateFile('src/cli/main.cpp', /liate\.cpp v\d+\.\d+\.\d+/g, `liate.cpp v${targetVersion}`);
+updateFile('src/cli/main.cpp', /\(v\d+\.\d+\.\d+\)/g, `(v${targetVersion})`);
+updateFile('src/runtime/server.cpp', /(o\["version"\] = Json\(")[^"]+("\))/, `$1${targetVersion}$2`);
+updateFile('rust/mcp/src/http.rs', /Liate-Cpp\/\d+\.\d+\.\d+/g, `Liate-Cpp/${targetVersion}`);
+
+// 1. sdk/liate-ts/package.json
+const pkgPath = path.join(root, 'sdk', 'liate-ts', 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 const oldVersion = pkg.version;
 pkg.version = targetVersion;
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
-console.log(`[✓] Updated package.json (${oldVersion} -> ${targetVersion})`);
+console.log(`[✓] Updated sdk/liate-ts/package.json (${oldVersion} -> ${targetVersion})`);
 
-// 1b. deno.json
-updateFile('deno.json', /"version":\s*".*?"/, `"version": "${targetVersion}"`);
+// 1b. sdk/liate-ts/deno.json
+updateFile('sdk/liate-ts/deno.json', /"version":\s*".*?"/, `"version": "${targetVersion}"`);
 
-// 2. src/core/version.ts
-updateFile('src/core/version.ts', /export const VERSION = ".*?";/, `export const VERSION = "${targetVersion}";`);
+// 2. sdk/liate-ts/src/core/version.ts
+updateFile('sdk/liate-ts/src/core/version.ts', /export const VERSION = ".*?";/, `export const VERSION = "${targetVersion}";`);
 
 // 3. Python SDK tomls & version module
-updateFile('sdk/python/pyproject.liate.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
-updateFile('sdk/python/pyproject.openliate.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
-updateFile('sdk/python/pyproject.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
-updateFile('sdk/python/src/liate/version.py', /__version__ = ".*?"/, `__version__ = "${targetVersion}"`);
+updateFile('sdk/liate-py/pyproject.liate.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
+updateFile('sdk/liate-py/pyproject.openliate.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
+updateFile('sdk/liate-py/pyproject.toml', /^version = ".*?"/m, `version = "${targetVersion}"`);
+updateFile('sdk/liate-py/src/liate/version.py', /__version__ = ".*?"/, `__version__ = "${targetVersion}"`);
 
 // 4. Badges in READMEs & Skill metadata
 updateFile('README.md', /badge\/(version|liate|openliate)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
 updateFile('README.md', /alt="v\d+\.\d+\.\d+"/g, `alt="v${targetVersion}"`);
 
-updateFile('README.npm.md', /badge\/(npm|pypi)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
-updateFile('README.npm.md', /alt="(npm|PyPI): v\d+\.\d+\.\d+"/g, `alt="$1: v${targetVersion}"`);
+updateFile('sdk/liate-ts/README.npm.md', /badge\/(npm|pypi)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
+updateFile('sdk/liate-ts/README.npm.md', /alt="(npm|PyPI): v\d+\.\d+\.\d+"/g, `alt="$1: v${targetVersion}"`);
 
-updateFile('sdk/python/README.md', /badge\/(pypi|liate|openliate)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
-updateFile('sdk/python/README.md', /alt="PyPI: v\d+\.\d+\.\d+"/g, `alt="PyPI: v${targetVersion}"`);
+updateFile('sdk/liate-py/README.md', /badge\/(pypi|liate|openliate)-v\d+\.\d+\.\d+/g, `badge/$1-v${targetVersion}`);
+updateFile('sdk/liate-py/README.md', /alt="PyPI: v\d+\.\d+\.\d+"/g, `alt="PyPI: v${targetVersion}"`);
 
 updateFile('skills/liate/SKILL.md', /(^\s*version:\s*")[^"]*(")/m, `$1${targetVersion}$2`);
 

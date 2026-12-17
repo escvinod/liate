@@ -3,8 +3,8 @@
  * ZERO fake mocks — connects to real Postgres (DATABASE_URL), real Sarvam Translate API, and real Twilio REST API!
  */
 
-import { liate, type ToolDefinition } from '../../../src/liate';
-import { resilientFetch } from '../../../src/layers/llm/transport/fetch';
+import { liate, type ToolDefinition } from '../../../sdk/liate-ts/src/liate';
+import { resilientFetch } from '../../../sdk/liate-ts/src/layers/llm/transport/fetch';
 
 async function execLivePostgres(dbUrl: string, query: string, params: any[] = []): Promise<any[]> {
   if (!dbUrl) {

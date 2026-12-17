@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: OpenLiate Documentation
-    url: https://docs.openliate.tech
+  - name: Liate Documentation
+    url: https://docs.liate.dev
     about: Read guides, L·I·A·T·E architecture, and CLI/SDK references
   - name: Security Vulnerability Disclosure
-    url: https://github.com/OpenLiate/OpenLiate/security/advisories/new
+    url: https://github.com/escvinod/liate/security/advisories/new
     about: Please report security issues privately here instead of opening a public issue

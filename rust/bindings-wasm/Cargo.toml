@@ -1,0 +1,16 @@
+[package]
+name = "liate-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Zero-external-CLI WebAssembly ABI bridge exposing liate-aum and liate-om to JS/TS/Hono/Workers"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+liate-aum = { path = "../aum" }
+liate-om = { path = "../om" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }

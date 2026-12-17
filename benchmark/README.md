@@ -1,6 +1,6 @@
 # OpenLiate Runtime & Framework Benchmark Report (2026)
 **Official Hardware Verification, Latency Analysis & Industry Baseline Comparison**  
-**Repository:** [OpenLiate/OpenLiate](https://github.com/OpenLiate/OpenLiate)  
+**Repository:** [escvinod/liate](https://github.com/escvinod/liate)  
 **Date:** November 19, 2026  
 **Execution Environment:** Windows 11 · AMD/Intel x86_64 · Bun v1.3+ / Node 26 LTS  
 **Target Model:** Sarvam AI 105B Indic Foundation Model (`sarvam/sarvam-105b`)
@@ -18,14 +18,14 @@ By compiling down to direct V8 heap allocations without intermediary runtime wra
 
 ---
 
-## 1. Live Hardware Benchmark Results (`benchmark_runtime.ts`)
+## 1. Live Hardware Benchmark Results (`benchmark/benchmark_runtime.ts`)
 
-These results were produced by running `bun benchmark_runtime.ts` on live consumer hardware with **real network inference** against Sarvam AI's 105B API (no mocks, no simulations):
+These results were produced by running `bun benchmark/benchmark_runtime.ts` on live consumer hardware with **real network inference** against Sarvam AI's 105B API (no mocks, no simulations):
 
 ```
 ================================================================================
 ⚡  OPENLIATE (LIATE) — REAL RUNTIME & FRAMEWORK BENCHMARK SUITE
-    Repository: OpenLiate/OpenLiate (Core Framework & OM Runtime)
+    Repository: openliate/liate (Core Framework & OM Runtime)
     Mode: 100% REAL HARDWARE & REAL INFERENCE (NO MOCKS, NO SIMULATION)
 ================================================================================
 
@@ -102,7 +102,7 @@ Any developer can independently verify these numbers on their own terminal:
  OpenLiate
 
 # Run the live benchmark suite
-bun benchmark_runtime.ts
+bun benchmark/benchmark_runtime.ts
 ```
 
-*Built by OpenLiate · From India, For India, Beyond India*
+*Built by escvinod · From India, For India, Beyond India*

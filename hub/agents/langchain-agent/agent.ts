@@ -3,7 +3,7 @@
  * Pure, high-performance TypeScript implementation of LangChain primitives with ZERO external bloat!
  */
 
-import { liate, type ToolDefinition } from '../../../src/liate';
+import { liate, type ToolDefinition } from '../../../sdk/liate-ts/src/liate';
 
 export class LangChainOperationsEngine {
   /**

@@ -1,12 +1,12 @@
 name: New Layer [L] Provider Request
-description: Request or propose a new LLM / Voice / Reasoning provider under src/layers/llm/providers/
+description: Request or propose a new LLM / Voice / Reasoning provider under src/llm/providers.cpp
 title: "[Provider]: "
 labels: ["enhancement", "layer-L"]
 body:
   - type: markdown
     attributes:
       value: |
-        Want to add it yourself? See [CONTRIBUTING.md](https://github.com/OpenLiate/OpenLiate/blob/main/CONTRIBUTING.md) — adding an OpenAI-compatible provider takes **1 file** in `src/layers/llm/providers/` + **1 line** in `registry.ts`.
+        Want to add it yourself? See [.github/CONTRIBUTING.md](https://github.com/escvinod/liate/blob/main/.github/CONTRIBUTING.md) — adding an OpenAI-compatible provider takes **1 entry** in `src/llm/providers.cpp`.
   - type: input
     id: provider_name
     attributes:

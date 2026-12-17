@@ -5,12 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const pkgPath = path.join(root, 'package.json');
-const readmePath = path.join(root, 'README.md');
-const npmReadmePath = path.join(root, 'README.npm.md');
+const tsRoot = path.join(root, 'sdk', 'liate-ts');
+const pkgPath = path.join(tsRoot, 'package.json');
+const readmePath = path.join(tsRoot, 'README.md');
+const npmReadmePath = path.join(tsRoot, 'README.npm.md');
 
 const originalPkg = fs.readFileSync(pkgPath, 'utf8');
-const originalReadme = fs.readFileSync(readmePath, 'utf8');
+const originalReadme = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : null;
 const pkg = JSON.parse(originalPkg);
 const version = pkg.version;
 
@@ -29,7 +30,7 @@ function prepareCleanGit(pkgName) {
 function safePublish(cmd, pkgName) {
   try {
     prepareCleanGit(pkgName);
-    execSync(cmd, { cwd: root, stdio: 'inherit' });
+    execSync(cmd, { cwd: tsRoot, stdio: 'inherit' });
   } catch (err) {
     // If the version is already published on npm, do not fail
     try {
@@ -47,7 +48,7 @@ try {
   // Swap in dedicated npm README
   if (fs.existsSync(npmReadmePath)) {
     fs.copyFileSync(npmReadmePath, readmePath);
-    console.log('[+] Loaded dedicated npm README from README.npm.md');
+    console.log('[+] Loaded dedicated npm README from sdk/liate-ts/README.npm.md');
   }
 
   // 1. Publish openliate (unscoped)
@@ -69,6 +70,7 @@ try {
   console.log('\n[✓] NPM publishing completed successfully!\n');
 } finally {
   fs.writeFileSync(pkgPath, originalPkg);
-  fs.writeFileSync(readmePath, originalReadme);
-  console.log('[+] Restored root package.json and README.md');
+  if (originalReadme !== null) fs.writeFileSync(readmePath, originalReadme);
+  else if (fs.existsSync(readmePath)) fs.rmSync(readmePath, { force: true });
+  console.log('[+] Restored sdk/liate-ts/package.json and README.md');
 }

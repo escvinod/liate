@@ -1,0 +1,20 @@
+{
+  "llm": "neon/kimi-k3-1-pro-fast",
+  "integration": {
+    "memory": "sessions/neon-kimi-agent"
+  },
+  "agent": {
+    "name": "neon-kimi-agent",
+    "version": "0.1.0",
+    "intent": "Long-context multimodal reasoning agent powered by Kimi K3.1 Pro Fast via Neon AI Gateway ($0 preview tier).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "NEON_AI_GATEWAY_TOKEN": "$NEON_AI_GATEWAY_TOKEN",
+    "NEON_AI_GATEWAY_BASE_URL": "$NEON_AI_GATEWAY_BASE_URL"
+  }
+}

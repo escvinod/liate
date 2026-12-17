@@ -1,0 +1,17 @@
+{
+  "llm": "neon/amazon-ergo-1-0",
+  "integration": {
+    "memory": "sessions/neon-ergo-agent"
+  },
+  "agent": {
+    "name": "neon-ergo-agent",
+    "version": "0.1.0",
+    "intent": "High-speed 1M-context edge text agent powered by Amazon Ergo 1.0 via Neon AI Gateway ($0 preview tier).",
+    "maxSteps": 5
+  },
+  "tools": [],
+  "environment": {
+    "NEON_AI_GATEWAY_TOKEN": "$NEON_AI_GATEWAY_TOKEN",
+    "NEON_AI_GATEWAY_BASE_URL": "$NEON_AI_GATEWAY_BASE_URL"
+  }
+}

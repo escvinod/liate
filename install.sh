@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Liate macOS / Linux 1-Click Installer (Bun · Node.js · Deno)
-# Maintained by OpenLiate · Runtime Infrastructure for FDEs & AI Agent Builders.
+# Liate macOS / Linux 1-Click Installer (https://liate.dev · Bun · Node.js · Deno)
+# Maintained by escvinod (https://github.com/escvinod/liate) · Runtime for Object-Oriented Agents.
 
 set -e
 
 echo "============================================================"
-echo "  Liate — Runtime Infrastructure for FDEs & AI Agent Builders."
-echo "  Any AI Agent is a Class [OOP] · Bring Any Framework, Any Cloud"
+echo "  Liate (liate.dev) — Runtime for Object-Oriented Agents."
+echo "  Build Once, Run Anywhere — C++23 + Rust · A Class is an Agent"
 echo "============================================================"
 
 BUN_DIR="${BUN_INSTALL:-$HOME/.bun}"
@@ -24,14 +24,14 @@ append_path_if_missing() {
     for rc in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.profile"; do
         if [ -f "$rc" ]; then
             if ! grep -Fq "$target_dir" "$rc" 2>/dev/null; then
-                printf '\n# OpenLiate CLI\n%s\n' "$export_line" >> "$rc"
+                printf '\n# Liate CLI\n%s\n' "$export_line" >> "$rc"
             fi
             BIN_HINT="source \"$rc\"   (or open a new terminal)"
             return 0
         fi
     done
 
-    printf '\n# OpenLiate CLI\n%s\n' "$export_line" >> "$HOME/.profile"
+    printf '\n# Liate CLI\n%s\n' "$export_line" >> "$HOME/.profile"
     BIN_HINT="source \"$HOME/.profile\"   (or open a new terminal)"
 }
 
@@ -61,7 +61,7 @@ if command -v bun >/dev/null 2>&1; then
     append_path_if_missing "$BUN_DIR/bin"
 elif command -v npm >/dev/null 2>&1; then
     echo "[+] Found Node.js runtime. Installing openliate globally..."
-    npm_log="$(mktemp 2>/dev/null || echo /tmp/openliate-npm.log)"
+    npm_log="$(mktemp 2>/dev/null || echo /tmp/liate-npm.log)"
     if ! npm install -g openliate 2>"$npm_log"; then
         if grep -qiE "EACCES|permission denied|EROFS" "$npm_log"; then
             rm -f "$npm_log"

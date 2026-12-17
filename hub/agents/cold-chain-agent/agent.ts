@@ -1,4 +1,4 @@
-import { liate } from "../../../src/liate";
+import { liate } from "../../../sdk/liate-ts/src/liate";
 
 /**
  * ColdChainAgent — Physical-World FDE Incident Controller

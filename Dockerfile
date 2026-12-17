@@ -1,14 +1,15 @@
-# Liate Runtime - Universal Production Container
+# Liate Runtime (https://liate.dev) — Universal Production Container
+# Maintained by escvinod (https://github.com/escvinod/liate)
 # Model Context Protocol (MCP): Stdio (Node.js/npx + Python/uvx) & HTTP/SSE
 FROM oven/bun:latest AS builder
 
 WORKDIR /app
 
 # Install dependencies and compile runtime
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+COPY sdk/liate-ts/package.json sdk/liate-ts/bun.lock ./sdk/liate-ts/
+RUN cd sdk/liate-ts && bun install --frozen-lockfile
 COPY . .
-RUN bun run build:runtime && bun run build:bin
+RUN cd sdk/liate-ts && bun run build:runtime && bun run build:bin
 
 # Runtime Stage: Node 26 + Python + uv / uvx + npx
 FROM node:26-alpine AS runner
@@ -25,9 +26,9 @@ RUN apk add --no-cache python3 py3-pip curl bash git
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 # 3. Copy compiled runtime bundle, CLI, hub definitions, and package.json
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/sdk/liate-ts/dist ./dist
 COPY --from=builder /app/hub ./hub
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/sdk/liate-ts/package.json ./package.json
 
 EXPOSE 7071
 

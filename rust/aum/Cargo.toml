@@ -1,0 +1,15 @@
+[package]
+name = "liate-aum"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "OpenLiate Agent Unified Module (AUM) specification parser, normalizer, Oxc TS AST extractor, and DAG validator"
+
+[dependencies]
+oxc_allocator = "0.163.0"
+oxc_ast = "0.163.0"
+oxc_parser = "0.163.0"
+oxc_span = "0.163.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }

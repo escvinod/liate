@@ -1,0 +1,19 @@
+{
+  "llm": "vercel/nvidia/nemotron-3.5-lightning-free",
+  "integration": {
+    "memory": "sessions/vercel-nemotron-agent"
+  },
+  "agent": {
+    "name": "vercel-nemotron-agent",
+    "version": "0.1.0",
+    "intent": "Fast 1M-context reasoning agent powered by NVIDIA Nemotron 3.5 Lightning Free via Vercel AI Gateway ($0 free model).",
+    "maxSteps": 5
+  },
+  "tools": [
+    "builtin:math",
+    "builtin:datetime"
+  ],
+  "environment": {
+    "AI_GATEWAY_API_KEY": "$AI_GATEWAY_API_KEY"
+  }
+}

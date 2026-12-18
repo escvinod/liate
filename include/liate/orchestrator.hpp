@@ -60,6 +60,7 @@ struct CheckpointSnapshot {
   int max_steps = 10;
   std::string model;
   std::string system_instruction;
+  std::string strategy = "react";
   std::vector<LlmMessage> messages;
   std::vector<AgentStepRecord> steps;
   std::vector<LlmToolCall> pending_tool_calls;
@@ -118,6 +119,45 @@ class DurableRunStore {
 // 2. ReAct Loop Engine (LLM <-> ToolRegistry <-> Session <-> HITL Checkpoints)
 // ============================================================================
 
+enum class AgentStrategy { Auto, ReAct, CodeAct };
+
+std::string agent_strategy_to_string(AgentStrategy strategy);
+std::optional<AgentStrategy> parse_agent_strategy(std::string_view raw);
+
+struct CodeExecutionRequest {
+  std::string language = "python";
+  std::string code;
+  std::filesystem::path base_dir = std::filesystem::current_path();
+  int64_t timeout_ms = 30000;
+  std::function<std::expected<std::string, ToolError>(std::string_view name, const Json& args)> call_tool;
+  std::function<std::string(std::string_view target)> doc_lookup;
+};
+
+struct CodeExecutionOutcome {
+  bool ok = true;
+  std::string stdout_text;
+  std::string stderr_text;
+  std::string result_json;
+  bool has_final_result = false;
+  std::string error_message;
+};
+
+using CodeExecutorFn = std::function<CodeExecutionOutcome(const CodeExecutionRequest&)>;
+
+struct CodeActConfig {
+  std::string runtime = "auto";  // "auto" (python w/ embedded fallback) | "embedded" (pure C++23 VM) | "python"
+  bool retry_text_only = true;
+  bool loop_guard = true;
+  size_t loop_window = 6;
+  bool allow_filesystem_tools = true;
+  std::vector<std::string> blocked_patterns = {
+      "os.system(",
+      "subprocess.Popen(",
+      "ctypes.CDLL",
+      "shutil.rmtree('/'",
+  };
+};
+
 using LlmCallerFn =
     std::function<std::expected<LlmChatResponse, LlmError>(const std::vector<LlmMessage>&, const LlmChatOptions&)>;
 
@@ -137,6 +177,9 @@ struct AgentRunOptions {
   std::vector<std::string> require_approval_tools;
   std::string run_id;
   std::string trace_id;
+  AgentStrategy strategy = AgentStrategy::Auto;
+  CodeActConfig codeact;
+  CodeExecutorFn code_executor;
   std::function<void(std::string_view)> on_token;
   std::function<void(std::string_view)> on_reasoning_token;
   std::function<void(const AgentStepRecord&)> on_step;
@@ -158,6 +201,76 @@ struct AgentRunResult {
 };
 
 class ReActLoop {
+ public:
+  static std::expected<AgentRunResult, OrchestrationError> run(
+      std::string_view prompt,
+      const ToolRegistry& tools,
+      Session& memory,
+      LayerE& env_layer,
+      CheckpointStore& checkpoints,
+      const std::filesystem::path& base_dir,
+      const AgentRunOptions& options);
+
+  static std::expected<AgentRunResult, OrchestrationError> resume(
+      std::string_view checkpoint_id,
+      const ApprovalDecision& decision,
+      const ToolRegistry& tools,
+      Session& memory,
+      LayerE& env_layer,
+      CheckpointStore& checkpoints,
+      const std::filesystem::path& base_dir,
+      const AgentRunOptions& options = {});
+};
+
+// ============================================================================
+// 2b. CodeAct Loop Engine (NOOA-inspired Stateful Code Execution + Tool Bridge)
+// ============================================================================
+
+class CodeActValidator {
+ public:
+  static std::vector<std::string> validate(std::string_view code,
+                                           const CodeActConfig& config,
+                                           const SandboxConfig& sandbox);
+};
+
+class CodeActRuntime {
+ public:
+  static CodeExecutorFn create_embedded_executor();
+  static CodeExecutorFn create_python_executor(const std::filesystem::path& base_dir);
+  static CodeExecutorFn create_executor(std::string_view runtime, const std::filesystem::path& base_dir);
+  static std::string build_tool_doc(const ToolRegistry& tools, std::string_view target = "");
+  static Json openai_tools();
+};
+
+class CodeActLoopGuard {
+ public:
+  enum class Verdict { Allow, Nudge, Stop };
+
+  struct CheckResult {
+    Verdict verdict = Verdict::Allow;
+    std::string message;
+  };
+
+  explicit CodeActLoopGuard(size_t window = 6) : window_(window == 0 ? 6 : window) {}
+
+  static std::string fingerprint(std::string_view action, const Json& arguments);
+  CheckResult before(const std::string& action_fp);
+  void record(std::string action_fp, std::string outcome_fp, bool failed);
+
+ private:
+  struct Entry {
+    std::string action_fp;
+    std::string outcome_fp;
+    bool failed = false;
+  };
+  size_t window_ = 6;
+  size_t call_index_ = 0;
+  std::vector<Entry> history_;
+  std::map<std::string, size_t> warned_failing_;
+  std::map<std::pair<std::string, std::string>, size_t> warned_repeats_;
+};
+
+class CodeActLoop {
  public:
   static std::expected<AgentRunResult, OrchestrationError> run(
       std::string_view prompt,

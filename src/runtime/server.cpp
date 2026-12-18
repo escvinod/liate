@@ -159,6 +159,12 @@ HttpServerResponse HttpServer::handle_request(const HttpServerRequest& req) cons
     }
     AgentRunOptions opts;
     opts.model_tag = (*body)["modelTag"].as_string_or("");
+    if (auto st = parse_agent_strategy((*body)["strategy"].as_string_or("")); st) {
+      opts.strategy = *st;
+    }
+    if (std::string rt = (*body)["runtime"].as_string_or(""); !rt.empty()) {
+      opts.codeact.runtime = std::move(rt);
+    }
     auto res = agent_->run(prompt, std::move(opts));
     if (!res) {
       Json err = Json::object();

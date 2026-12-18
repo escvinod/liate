@@ -181,7 +181,180 @@ int main() {
   assert(card["name"].as_string() == "FileAgent");
   assert(card["protocolVersion"].as_string() == "1.0");
 
+  // 7. CodeAct Strategy: persistent Python REPL + Layer [T] RPC bridge + doc() + return_result()
+  {
+    auto cpp_spec_agent = Agent::from_spec_source(R"(
+      #include "liate/agent.hpp"
+      class CodeActOpsAgent : public liate::Agent {
+       public:
+        CodeActOpsAgent() {
+          llm = "sarvam/sarvam-105b";
+          agent = {
+              .name = "CodeActOpsAgent",
+              .intent = "Solve tasks by writing Python code cells.",
+              .max_steps = 6,
+              .strategy = "codeact",
+          };
+          tools = {"builtin:math"};
+        }
+      };
+    )", tmp_dir);
+    assert(cpp_spec_agent.has_value());
+    assert(cpp_spec_agent->agent.strategy == "codeact");
+
+    int step_num = 0;
+    AgentRunOptions ca_opts;
+    ca_opts.extract_structured_json = true;
+    ca_opts.llm_caller = [&](const std::vector<LlmMessage>& msgs, const LlmChatOptions& lo)
+        -> std::expected<LlmChatResponse, LlmError> {
+      ++step_num;
+      // Ensure CodeAct system instructions and execute_code tool schema are active
+      assert(lo.system_prompt.find("CodeAct Strategy") != std::string::npos);
+      assert(lo.tools.is_array() && lo.tools.as_array().size() >= 1);
+      assert(lo.tools.at(0)["function"]["name"].as_string() == "execute_code");
+
+      LlmChatResponse r;
+      r.model = "sarvam-105b";
+      if (step_num == 1) {
+        Json args = Json::object();
+        args["code"] = Json(
+            "d = doc('math')\n"
+            "res = self.math(expression='6 * 7')\n"
+            "cached = res['result']\n"
+            "print('computed', cached)\n");
+        r.tool_calls.push_back(LlmToolCall{.id = "ca_1", .name = "execute_code", .arguments = std::move(args)});
+        return r;
+      }
+      // Step 2 verifies prior REPL output arrived cleanly, then reuses `cached` and `d` across steps
+      auto tool_msg = Json::parse(msgs.back().content);
+      assert(tool_msg.has_value() && (*tool_msg)["ok"].as_bool() == true);
+      assert((*tool_msg)["stdout"].as_string().find("computed 42") != std::string::npos);
+
+      Json args = Json::object();
+      args["code"] = Json("return_result({'docHasMath': 'math' in d, 'final': cached + 8})\n");
+      r.tool_calls.push_back(LlmToolCall{.id = "ca_2", .name = "execute_code", .arguments = std::move(args)});
+      return r;
+    };
+
+    auto ca_res = cpp_spec_agent->run("Compute 6*7 via math tool and add 8", ca_opts);
+    assert(ca_res.has_value());
+    assert(!ca_res->paused);
+    assert(ca_res->steps.size() == 2);
+    assert(ca_res->structured_data.has_value());
+    assert((*ca_res->structured_data)["docHasMath"].as_bool() == true);
+    assert((*ca_res->structured_data)["final"].as_int() == 50);
+  }
+
+  // 8. CodeActValidator blocked constructs + CodeActLoopGuard nudge/stop + HITL checkpoint resume
+  {
+    CodeActConfig cfg;
+    SandboxConfig sb;
+    auto bad_issues = CodeActValidator::validate("import os\nos.system('rm -rf /')", cfg, sb);
+    assert(!bad_issues.empty());
+
+    CodeActLoopGuard guard(6);
+    std::string fp = CodeActLoopGuard::fingerprint("execute_code", Json::parse(R"({"code":"x = 1\n# comment"})").value());
+    std::string fp2 = CodeActLoopGuard::fingerprint("execute_code", Json::parse(R"({"code":"  x = 1  "})").value());
+    assert(fp == fp2);
+    assert(guard.before(fp).verdict == CodeActLoopGuard::Verdict::Allow);
+    guard.record(fp, "err1", true);
+    assert(guard.before(fp).verdict == CodeActLoopGuard::Verdict::Allow);
+    guard.record(fp, "err1", true);
+    assert(guard.before(fp).verdict == CodeActLoopGuard::Verdict::Nudge);
+    assert(guard.before(fp).verdict == CodeActLoopGuard::Verdict::Stop);
+
+    Agent hitl_ca;
+    hitl_ca.agent.name = "HitlCodeActAgent";
+    hitl_ca.agent.strategy = "codeact";
+    hitl_ca.llm = "sarvam/sarvam-105b";
+    hitl_ca.base_dir = tmp_dir;
+
+    AgentRunOptions h_opts;
+    h_opts.require_approval_tools = {"execute_code"};
+    h_opts.llm_caller = [](const std::vector<LlmMessage>&, const LlmChatOptions&)
+        -> std::expected<LlmChatResponse, LlmError> {
+      LlmChatResponse r;
+      r.model = "sarvam-105b";
+      Json args = Json::object();
+      args["code"] = Json("return_result(10)");
+      r.tool_calls.push_back(LlmToolCall{.id = "ca_hitl", .name = "execute_code", .arguments = std::move(args)});
+      return r;
+    };
+
+    auto paused_ca = hitl_ca.run("Run supervised code", h_opts);
+    assert(paused_ca.has_value() && paused_ca->paused == true && !paused_ca->checkpoint_id.empty());
+
+    ApprovalDecision ca_dec;
+    ca_dec.approved = true;
+    ca_dec.updated_args["execute_code"] = Json::parse(R"json({"code":"return_result(99)"})json").value();
+
+    AgentRunOptions h_resume;
+    h_resume.llm_caller = h_opts.llm_caller;
+    auto resumed_ca = hitl_ca.resume(paused_ca->checkpoint_id, ca_dec, h_resume);
+    assert(resumed_ca.has_value() && !resumed_ca->paused);
+    assert(resumed_ca->text == "99");
+  }
+
+  // 9. Zero-Python Embedded C++23 CodeAct VM (def, for, if, in, persistent state, RPC tool bridge, loop budget)
+  {
+    Agent emb_agent;
+    emb_agent.agent.name = "EmbeddedCodeActAgent";
+    emb_agent.agent.strategy = "codeact";
+    emb_agent.llm = "sarvam/sarvam-105b";
+    emb_agent.tools = {"builtin:math"};
+    emb_agent.base_dir = tmp_dir;
+
+    int emb_step = 0;
+    AgentRunOptions e_opts;
+    e_opts.codeact.runtime = "embedded";
+    e_opts.extract_structured_json = true;
+    e_opts.llm_caller = [&](const std::vector<LlmMessage>& msgs, const LlmChatOptions&)
+        -> std::expected<LlmChatResponse, LlmError> {
+      ++emb_step;
+      LlmChatResponse r;
+      r.model = "sarvam-105b";
+      if (emb_step == 1) {
+        Json args = Json::object();
+        args["code"] = Json(
+            "d = doc('math')\n"
+            "def add_bonus(n, b):\n"
+            "    total = n\n"
+            "    for k in range(b):\n"
+            "        total += 1\n"
+            "    return total\n"
+            "res = self.math(expression='6 * 7')\n"
+            "cached = res['result']\n"
+            "print('emb_ok', cached)\n");
+        r.tool_calls.push_back(LlmToolCall{.id = "emb_1", .name = "execute_code", .arguments = std::move(args)});
+        return r;
+      }
+      auto msg_json = Json::parse(msgs.back().content);
+      assert(msg_json.has_value() && (*msg_json)["ok"].as_bool() == true);
+      assert((*msg_json)["stdout"].as_string().find("emb_ok 42") != std::string::npos);
+
+      Json args = Json::object();
+      args["code"] = Json(
+          "ans = add_bonus(cached, 8)\n"
+          "return_result({'docHasMath': 'math' in d, 'final': ans})\n");
+      r.tool_calls.push_back(LlmToolCall{.id = "emb_2", .name = "execute_code", .arguments = std::move(args)});
+      return r;
+    };
+
+    auto emb_res = emb_agent.run("Run zero-Python embedded CodeAct VM", e_opts);
+    assert(emb_res.has_value() && !emb_res->paused);
+    assert(emb_res->steps.size() == 2);
+    assert(emb_res->structured_data.has_value());
+    assert((*emb_res->structured_data)["docHasMath"].as_bool() == true);
+    assert((*emb_res->structured_data)["final"].as_int() == 50);
+
+    // Infinite loop must halt cleanly via kMaxOps step budget
+    auto vm_exec = CodeActRuntime::create_embedded_executor();
+    CodeExecutionOutcome inf_out = vm_exec(CodeExecutionRequest{.code = "while True:\n    pass\n"});
+    assert(!inf_out.ok);
+    assert(inf_out.error_message.find("ExecutionLimitExceeded") != std::string::npos);
+  }
+
   std::filesystem::remove_all(tmp_dir);
-  std::cout << "Layer [A] Agent, ReAct, HITL, DAG, Graph, MultiAgent, Eval & A2A C++23 tests passed cleanly!\n";
+  std::cout << "Layer [A] Agent, ReAct, CodeAct, HITL, DAG, Graph, MultiAgent, Eval & A2A C++23 tests passed cleanly!\n";
   return 0;
 }

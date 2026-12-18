@@ -45,6 +45,7 @@ struct LayerA {
   std::string intent = "Autonomous AI Agent";
   int max_steps = 10;
   std::vector<std::string> skills;
+  std::string strategy = "react";  // "react" | "codeact" | "auto"
 };
 
 /**

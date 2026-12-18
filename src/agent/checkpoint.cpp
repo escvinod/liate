@@ -114,6 +114,7 @@ Json snapshot_to_json(const CheckpointSnapshot& s) {
   obj["maxSteps"] = Json(s.max_steps);
   obj["model"] = Json(s.model);
   obj["systemInstruction"] = Json(s.system_instruction);
+  obj["strategy"] = Json(s.strategy);
   obj["messages"] = std::move(msgs);
   obj["steps"] = std::move(steps);
   obj["pendingToolCalls"] = tool_calls_to_json(s.pending_tool_calls);
@@ -135,6 +136,7 @@ std::expected<CheckpointSnapshot, OrchestrationError> snapshot_from_json(const J
   s.max_steps = static_cast<int>(j["maxSteps"].as_int(10));
   s.model = j["model"].as_string_or("");
   s.system_instruction = j["systemInstruction"].as_string_or("");
+  s.strategy = j["strategy"].as_string_or("react");
   s.status = parse_checkpoint_status(j["status"].as_string_or("paused")).value_or(CheckpointStatus::Paused);
   s.created_at = j["createdAt"].as_string_or("");
   s.updated_at = j["updatedAt"].as_string_or("");

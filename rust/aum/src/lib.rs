@@ -193,6 +193,14 @@ pub fn parse_module_value(raw_val: Value) -> Result<Value, String> {
     if !a_obj.contains_key("maxSteps") {
         a_obj.insert("maxSteps".to_string(), Value::Number(10.into()));
     }
+    if let Some(strat) = a_obj.get("strategy").and_then(|v| v.as_str()).map(|s| s.trim().to_ascii_lowercase()) {
+        if !matches!(strat.as_str(), "react" | "codeact" | "auto") {
+            return Err(format!(
+                "Invalid AUM Module: [A.strategy] Unsupported strategy '{strat}' (use 'react', 'codeact', or 'auto')"
+            ));
+        }
+        a_obj.insert("strategy".to_string(), Value::String(strat));
+    }
 
     let has_framework = a_obj.contains_key("framework") && !a_obj.get("framework").is_some_and(Value::is_null);
     let min_version = a_obj

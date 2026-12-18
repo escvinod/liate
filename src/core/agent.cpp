@@ -122,6 +122,7 @@ std::expected<Agent, RustError> Agent::from_spec_source(std::string_view spec_or
     ag.agent.version = (*a)["version"].as_string_or("0.1.0");
     ag.agent.intent = (*a)["intent"].as_string_or("Autonomous AI Agent");
     ag.agent.max_steps = static_cast<int>((*a)["maxSteps"].as_int(10));
+    ag.agent.strategy = (*a)["strategy"].as_string_or("react");
     if (const Json* sk = a->find("skills"); sk && sk->is_array()) {
       for (const auto& s : sk->as_array()) {
         if (s.is_string()) ag.agent.skills.push_back(s.as_string());
@@ -164,6 +165,9 @@ std::string Agent::to_spec_json() const {
          ",\"version\":" + json_esc(agent.version) +
          ",\"intent\":" + json_esc(agent.intent) +
          ",\"maxSteps\":" + std::to_string(agent.max_steps);
+  if (!agent.strategy.empty() && agent.strategy != "react") {
+    out += ",\"strategy\":" + json_esc(agent.strategy);
+  }
   if (!agent.skills.empty()) {
     out += ",\"skills\":[";
     for (size_t i = 0; i < agent.skills.size(); ++i) {
@@ -308,6 +312,13 @@ std::expected<AgentRunResult, OrchestrationError> Agent::run(std::string_view pr
     options.system_prompt = std::move(sys);
   }
 
+  AgentStrategy resolved_strategy = options.strategy;
+  if (resolved_strategy == AgentStrategy::Auto) {
+    resolved_strategy = parse_agent_strategy(agent.strategy).value_or(AgentStrategy::ReAct);
+  }
+  if (resolved_strategy == AgentStrategy::CodeAct) {
+    return CodeActLoop::run(prompt, tool_registry, *memory, env_layer, checkpoints, base_dir, options);
+  }
   return ReActLoop::run(prompt, tool_registry, *memory, env_layer, checkpoints, base_dir, options);
 }
 
@@ -316,6 +327,18 @@ std::expected<AgentRunResult, OrchestrationError> Agent::resume(std::string_view
                                                                  AgentRunOptions options) {
   auto init = initialize();
   if (!init) return std::unexpected(init.error());
+
+  AgentStrategy resolved_strategy = options.strategy;
+  if (resolved_strategy == AgentStrategy::Auto) {
+    if (auto snap = checkpoints.get(checkpoint_id); snap && snap->has_value()) {
+      resolved_strategy = parse_agent_strategy((*snap)->strategy).value_or(AgentStrategy::ReAct);
+    } else {
+      resolved_strategy = parse_agent_strategy(agent.strategy).value_or(AgentStrategy::ReAct);
+    }
+  }
+  if (resolved_strategy == AgentStrategy::CodeAct) {
+    return CodeActLoop::resume(checkpoint_id, decision, tool_registry, *memory, env_layer, checkpoints, base_dir, options);
+  }
   return ReActLoop::resume(checkpoint_id, decision, tool_registry, *memory, env_layer, checkpoints, base_dir, options);
 }
 

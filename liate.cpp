@@ -21,7 +21,8 @@ Usage:
   liate <command> [options]
 
 Commands:
-  run <file|hub-agent> <prompt> [-m tag] [--stream]  Run an agent natively in C++23 (L·I·A·T·E + Rust + rmcp)
+  run <file|hub-agent> <prompt> [-m tag] [--stream] [--codeact|--strategy <react|codeact>] [--runtime <auto|embedded|python>]
+                                                     Run an agent natively in C++23 (L·I·A·T·E + Rust + rmcp)
   serve <file|hub-agent> [-p port]                   Serve native C++23 HTTP & A2A v1.0 server (default: 7071)
   parse <file|hub-agent>                             Parse & validate AUM (JSON or static TS via Rust oxc_parser)
   dag <file|hub-agent>                               Validate [A.dag] and print parallel topological waves
@@ -177,18 +178,36 @@ int cmd_redact(const std::string& text) {
 
 int cmd_run(const std::vector<std::string>& args) {
   if (args.size() < 2) {
-    std::cerr << "Usage: liate run <file|hub-agent> <prompt> [-m tag] [--stream]\n";
+    std::cerr << "Usage: liate run <file|hub-agent> <prompt> [-m tag] [--stream] [--codeact|--strategy <react|codeact>]\n";
     return 1;
   }
   const std::string& target = args[0];
   std::string model_tag;
   bool stream = false;
+  liate::AgentStrategy strategy = liate::AgentStrategy::Auto;
+  std::string codeact_runtime = "auto";
   std::vector<std::string> prompt_parts;
   for (size_t i = 1; i < args.size(); ++i) {
     if ((args[i] == "-m" || args[i] == "--model") && i + 1 < args.size()) {
       model_tag = args[++i];
     } else if (args[i] == "--stream") {
       stream = true;
+    } else if (args[i] == "--codeact") {
+      strategy = liate::AgentStrategy::CodeAct;
+    } else if (args[i] == "--codeact-embedded") {
+      strategy = liate::AgentStrategy::CodeAct;
+      codeact_runtime = "embedded";
+    } else if (args[i] == "--react") {
+      strategy = liate::AgentStrategy::ReAct;
+    } else if (args[i] == "--runtime" && i + 1 < args.size()) {
+      codeact_runtime = args[++i];
+    } else if (args[i] == "--strategy" && i + 1 < args.size()) {
+      if (auto parsed_st = liate::parse_agent_strategy(args[++i])) {
+        strategy = *parsed_st;
+      } else {
+        std::cerr << "Unknown strategy '" << args[i] << "'. Use 'react', 'codeact', or 'auto'.\n";
+        return 1;
+      }
     } else {
       prompt_parts.push_back(args[i]);
     }
@@ -219,8 +238,16 @@ int cmd_run(const std::vector<std::string>& args) {
   liate::AgentRunOptions opts;
   opts.model_tag = model_tag;
   opts.stream = stream;
+  opts.strategy = strategy;
+  opts.codeact.runtime = codeact_runtime;
+  bool streamed_any_token = false;
   if (stream) {
-    opts.on_token = [](std::string_view tok) { std::cout << tok << std::flush; };
+    opts.on_token = [&streamed_any_token](std::string_view tok) {
+      if (tok.find_first_not_of(" \t\r\n") != std::string_view::npos) {
+        streamed_any_token = true;
+      }
+      std::cout << tok << std::flush;
+    };
   }
 
   auto run_res = ag.run(prompt, opts);
@@ -229,7 +256,7 @@ int cmd_run(const std::vector<std::string>& args) {
     return 1;
   }
 
-  if (stream) std::cout << "\n";
+  if (stream && streamed_any_token) std::cout << "\n";
   else std::cout << run_res->text << "\n";
 
   std::cerr << "\n[liate cpp23] agent=" << ag.agent.name << " model=" << run_res->model

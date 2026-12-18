@@ -430,6 +430,9 @@ pub fn parse_cpp_class_static(src: &str) -> Result<Value, CppAstParseError> {
             "agent.skills" => {
                 agent_obj.insert("skills".to_string(), val);
             }
+            "agent.strategy" => {
+                agent_obj.insert("strategy".to_string(), val);
+            }
             _ => {}
         }
     }
@@ -458,6 +461,7 @@ mod tests {
                 .version = "0.6.0",
                 .intent = "Part 1 " "Part 2",
                 .max_steps = 5,
+                .strategy = "codeact",
             };
             tools = {"builtin:math", "builtin:datetime"};
             environment = {{"SARVAM_API_KEY", "$SARVAM_API_KEY"}};
@@ -470,6 +474,7 @@ mod tests {
         assert_eq!(parsed["A"]["name"], "OpsAnalystCppAgent");
         assert_eq!(parsed["A"]["intent"], "Part 1 Part 2");
         assert_eq!(parsed["A"]["maxSteps"], 5);
+        assert_eq!(parsed["A"]["strategy"], "codeact");
         assert_eq!(parsed["T"][0], "builtin:math");
         assert_eq!(parsed["E"]["SARVAM_API_KEY"], "$SARVAM_API_KEY");
     }

@@ -73,6 +73,9 @@ add_library(liate_core STATIC
   src/tools/registry.cpp
   src/agent/checkpoint.cpp
   src/agent/react_loop.cpp
+  src/agent/codeact.cpp
+  src/agent/vm.cpp
+  src/agent/loop.cpp
   src/agent/orchestrator.cpp
   src/agent/multi_agent.cpp
   src/runtime/cron.cpp

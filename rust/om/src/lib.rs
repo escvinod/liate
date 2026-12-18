@@ -1,4 +1,6 @@
 pub mod checkpoint;
+pub mod edge_runtime;
+pub mod edge_vm;
 pub mod harness;
 pub mod redact;
 pub mod structured;
@@ -6,6 +8,11 @@ pub mod structured;
 pub use checkpoint::{
     ApprovalDecision, CheckpointSnapshot, CheckpointStatus, ToolCallRecord, apply_approval_decision,
 };
+pub use edge_runtime::{
+    EdgeApiTool, EdgeLlmResponse, EdgeLlmToolCall, EdgeRunOptions, EdgeRunResult, EdgeToolRegistry,
+    ResolvedProviderHttp, build_a2a_agent_card, resolve_edge_provider, run_edge_agent_loop,
+};
+pub use edge_vm::{EdgeCodeOutcome, EdgeVmSession};
 pub use harness::{PreparedRunPlan, prepare_run_plan, resolve_model_tag};
 pub use redact::{mask_secret_value, redact_string, redact_value};
 pub use structured::extract_json_payload;

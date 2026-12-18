@@ -176,12 +176,9 @@ target_link_libraries(liate_cpp PRIVATE liate_core)
 add_executable(liate_example_starter examples/starter_agent.cpp)
 target_link_libraries(liate_example_starter PRIVATE liate_core)
 
-add_executable(liate_agent_cpp agent.cpp)
-target_link_libraries(liate_agent_cpp PRIVATE liate_core)
-
 add_executable(liate_cpp_bench benchmark/benchmark_cpp.cpp)
 target_link_libraries(liate_cpp_bench PRIVATE liate_core)
-foreach(target_name liate_cpp liate_example_starter liate_agent_cpp liate_cpp_bench liate_cpp_tests liate_cpp_env_tests liate_cpp_llm_tests liate_cpp_integration_tests liate_cpp_tools_tests liate_cpp_agent_tests liate_cpp_runtime_tests)
+foreach(target_name liate_cpp liate_example_starter liate_cpp_bench liate_cpp_tests liate_cpp_env_tests liate_cpp_llm_tests liate_cpp_integration_tests liate_cpp_tools_tests liate_cpp_agent_tests liate_cpp_runtime_tests)
   if(MINGW)
     target_link_options(${target_name} PRIVATE -static -s -Wl,--gc-sections)
   elseif(UNIX AND NOT APPLE)

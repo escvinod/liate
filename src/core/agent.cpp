@@ -73,7 +73,7 @@ std::expected<Agent, RustError> Agent::from_file(const fs::path& path) {
   std::error_code ec;
   fs::path resolved = fs::absolute(path, ec);
   if (fs::is_directory(resolved, ec)) {
-    for (const char* candidate : {"liate.json", "agent.json", "agent.cpp", "agent.ts"}) {
+    for (const char* candidate : {"liate.json", "agent.json"}) {
       fs::path p = resolved / candidate;
       if (fs::exists(p, ec)) {
         resolved = p;

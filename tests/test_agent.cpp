@@ -183,22 +183,16 @@ int main() {
 
   // 7. CodeAct Strategy: persistent Python REPL + Layer [T] RPC bridge + doc() + return_result()
   {
-    auto cpp_spec_agent = Agent::from_spec_source(R"(
-      #include "liate/agent.hpp"
-      class CodeActOpsAgent : public liate::Agent {
-       public:
-        CodeActOpsAgent() {
-          llm = "sarvam/sarvam-105b";
-          agent = {
-              .name = "CodeActOpsAgent",
-              .intent = "Solve tasks by writing Python code cells.",
-              .max_steps = 6,
-              .strategy = "codeact",
-          };
-          tools = {"builtin:math"};
-        }
-      };
-    )", tmp_dir);
+    auto cpp_spec_agent = Agent::from_spec_source(R"({
+      "llm": "sarvam/sarvam-105b",
+      "agent": {
+        "name": "CodeActOpsAgent",
+        "intent": "Solve tasks by writing Python code cells.",
+        "maxSteps": 6,
+        "strategy": "codeact"
+      },
+      "tools": ["builtin:math"]
+    })", tmp_dir);
     assert(cpp_spec_agent.has_value());
     assert(cpp_spec_agent->agent.strategy == "codeact");
 

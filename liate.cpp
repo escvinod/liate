@@ -14,8 +14,8 @@ namespace {
 
 void print_help() {
   std::cout << R"(
-LIATE (`liate.cpp`) — Runtime for Object-Oriented Agents. (v0.6.0) [C++23 + Rust]
-Build Once, Run Anywhere — A Class is an Agent · L·I·A·T·E
+LIATE (`liate.cpp`) — API Infrastructure for AI Agents. (v0.6.0) [C++23 + Rust]
+Turn any AI agent into an API · liate.json · L·I·A·T·E
 
 Usage:
   liate <command> [options]
@@ -42,7 +42,7 @@ void print_version() {
   constexpr const char* kOs = "posix";
 #endif
   std::cout << "liate.cpp v0.6.0 (cpp23-native / " << kOs
-            << ") | MCP rmcp v3.16 | A2A v1.0 | Runtime for Object-Oriented Agents\n";
+            << ") | MCP rmcp v3.16 | A2A v1.0 | API Infrastructure for AI Agents\n";
 }
 
 std::expected<fs::path, std::string> resolve_agent_file(std::string_view target) {
@@ -50,7 +50,7 @@ std::expected<fs::path, std::string> resolve_agent_file(std::string_view target)
   fs::path p(target);
   if (fs::is_regular_file(p, ec)) return fs::absolute(p, ec);
   if (fs::is_directory(p, ec)) {
-    for (const char* f : {"liate.json", "agent.json", "agent.cpp", "agent.ts"}) {
+    for (const char* f : {"liate.json", "agent.json"}) {
       fs::path cand = p / f;
       if (fs::exists(cand, ec)) return fs::absolute(cand, ec);
     }
@@ -60,7 +60,7 @@ std::expected<fs::path, std::string> resolve_agent_file(std::string_view target)
   for (const fs::path& root : {fs::current_path(ec), fs::current_path(ec).parent_path()}) {
     fs::path hub_dir = root / "hub" / "agents" / target;
     if (fs::is_directory(hub_dir, ec)) {
-      for (const char* f : {"liate.json", "agent.json", "agent.cpp", "agent.ts"}) {
+      for (const char* f : {"liate.json", "agent.json"}) {
         fs::path cand = hub_dir / f;
         if (fs::exists(cand, ec)) return fs::absolute(cand, ec);
       }
